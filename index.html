@@ -8,567 +8,794 @@
 
 <style>
 :root {
-  --primary: #5325b5;
-  --primary-light: #7645e8;
-  --background: #f5f3fb;
-  --text: #211447;
-  --muted: #77718a;
-  --border: #e9e4f3;
+ --primary: #5325b5;
+ --primary-light: #7645e8;
+ --background: #f5f3fb;
+ --text: #211447;
+ --muted: #77718a;
+ --border: #e9e4f3;
 }
 
 * {
-  box-sizing: border-box;
+ box-sizing: border-box;
 }
 
 body {
-  margin: 0;
-  font-family: Arial, Helvetica, sans-serif;
-  background: var(--background);
-  color: var(--text);
-  min-height: 100vh;
+ margin: 0;
+ min-height: 100vh;
+ font-family: Arial, Helvetica, sans-serif;
+ background: var(--background);
+ color: var(--text);
 }
 
+/* NAVIGATION SALES BOX */
+
+.topbar {
+ padding: 15px 20px;
+ background: var(--background);
+}
+
+.salesbox-button {
+ display: inline-block;
+ padding: 12px 22px;
+ background: var(--primary);
+ color: white;
+ text-decoration: none;
+ border-radius: 10px;
+ font-size: 13px;
+ font-weight: bold;
+}
+
+.salesbox-button:hover {
+ background: #351184;
+}
+
+/* HEADER */
+
 header {
-  background: linear-gradient(110deg, #432096, #6739cc);
-  color: white;
-  text-align: center;
-  padding: 55px 20px;
+ background: linear-gradient(110deg, #432096, #6739cc);
+ color: white;
+ text-align: center;
+ padding: 55px 20px;
 }
 
 header h1 {
-  font-size: 38px;
-  margin: 0;
-  font-weight: 800;
-  letter-spacing: 1px;
+ font-size: 38px;
+ margin: 0;
+ font-weight: 800;
+ letter-spacing: 1px;
 }
 
 header p {
-  margin-top: 14px;
-  font-size: 16px;
-  opacity: 0.95;
+ margin: 14px 0 0;
+ font-size: 16px;
+ opacity: 0.95;
 }
 
+/* CONTENU */
+
 .container {
-  max-width: 1160px;
-  margin: 0 auto;
-  padding: 38px 20px 60px;
+ max-width: 1160px;
+ margin: 0 auto;
+ padding: 38px 20px 60px;
 }
 
 .section-title {
-  text-align: center;
-  font-size: 26px;
-  margin: 0 0 14px;
+ text-align: center;
+ font-size: 26px;
+ margin: 0 0 14px;
 }
 
 .section-description {
-  text-align: center;
-  color: var(--muted);
-  font-size: 17px;
-  margin-bottom: 32px;
+ text-align: center;
+ color: var(--muted);
+ font-size: 17px;
+ line-height: 1.6;
+ margin: 0 0 32px;
 }
+
+/* GRILLES */
 
 .grid {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 20px;
+ display: grid;
+ grid-template-columns: repeat(4, minmax(0, 1fr));
+ gap: 20px;
 }
+
+/* CARTES */
 
 .card {
-  background: white;
-  border: 1px solid var(--border);
-  border-radius: 18px;
-  min-height: 185px;
-  padding: 28px 15px;
-  text-align: center;
-  cursor: pointer;
-  box-shadow: 0 8px 22px rgba(50, 25, 100, 0.06);
-  transition: transform 0.2s, box-shadow 0.2s;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-family: inherit;
-  color: inherit;
-  width: 100%;
+ background: white;
+ border: 1px solid var(--border);
+ border-radius: 18px;
+ min-height: 185px;
+ padding: 25px 15px;
+ text-align: center;
+ cursor: pointer;
+ box-shadow: 0 8px 22px rgba(50,25,100,0.06);
+ transition: transform 0.2s, box-shadow 0.2s;
+
+ display: flex;
+ flex-direction: column;
+ align-items: center;
+ justify-content: center;
+
+ font-family: inherit;
+ color: inherit;
+ width: 100%;
+ min-width: 0;
 }
 
-.card:hover {
-  transform: translateY(-5px);
-  box-shadow: 0 14px 28px rgba(50, 25, 100, 0.13);
+.card:hover:not(:disabled) {
+ transform: translateY(-5px);
+ box-shadow: 0 14px 28px rgba(50,25,100,0.13);
 }
 
 .card:focus-visible,
-.back-button:focus-visible {
-  outline: 3px solid #a782ff;
-  outline-offset: 3px;
+.back-button:focus-visible,
+.salesbox-button:focus-visible {
+ outline: 3px solid #a782ff;
+ outline-offset: 3px;
 }
 
 .card-icon {
-  font-size: 37px;
-  margin-bottom: 20px;
+ font-size: 37px;
+ margin-bottom: 17px;
 }
 
 .card-title {
-  font-size: 18px;
-  font-weight: bold;
-  color: #351184;
-  line-height: 1.4;
+ font-size: 18px;
+ font-weight: bold;
+ color: #351184;
+ line-height: 1.4;
 }
 
 .card-arrow {
-  font-size: 28px;
-  color: #9565ff;
-  margin-top: 18px;
+ font-size: 28px;
+ color: #9565ff;
+ margin-top: 15px;
 }
 
+/* DISTRICTS */
+
+#districtGrid .card {
+ min-height: 190px;
+}
+
+#districtGrid .card.available {
+ background: #f4efff;
+ border: 2px solid #bda5f4;
+}
+
+#districtGrid .card.soon {
+ opacity: 0.65;
+ cursor: default;
+}
+
+#districtGrid .card.soon:hover {
+ transform: none;
+ box-shadow: 0 8px 22px rgba(50,25,100,0.06);
+}
+
+.district-status {
+ display: inline-block;
+ margin-top: 14px;
+ padding: 8px 13px;
+ border-radius: 20px;
+ font-size: 12px;
+ font-weight: bold;
+}
+
+.available .district-status {
+ background: #dcf5e6;
+ color: #17824a;
+}
+
+.soon .district-status {
+ background: #eeeaf3;
+ color: #82798e;
+}
+
+/* BOUTONS RETOUR */
+
 .back-button {
-  border: none;
-  background: white;
-  color: var(--primary);
-  border-radius: 10px;
-  padding: 12px 20px;
-  font-size: 15px;
-  font-weight: bold;
-  cursor: pointer;
-  margin-bottom: 30px;
-  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+ border: none;
+ background: white;
+ color: var(--primary);
+ border-radius: 10px;
+ padding: 12px 20px;
+ font-size: 15px;
+ font-weight: bold;
+ cursor: pointer;
+ margin-bottom: 30px;
+ box-shadow: 0 3px 12px rgba(0,0,0,0.05);
 }
 
 .back-button:hover {
-  background: #ebe3ff;
+ background: #ebe3ff;
 }
 
+/* ÉTATS */
+
 .hidden {
-  display: none !important;
+ display: none !important;
 }
 
 .message {
-  text-align: center;
-  color: var(--muted);
-  padding: 20px;
+ text-align: center;
+ color: var(--muted);
+ padding: 20px;
+ line-height: 1.6;
 }
 
+/* PANNEAU SHOP */
+
 .shop-panel {
-  max-width: 650px;
-  margin: 0 auto;
-  padding: 35px;
-  background: white;
-  border-radius: 20px;
-  text-align: center;
-  box-shadow: 0 8px 22px rgba(50,25,100,0.06);
+ max-width: 650px;
+ margin: 0 auto;
+ padding: 35px;
+ background: white;
+ border-radius: 20px;
+ text-align: center;
+ box-shadow: 0 8px 22px rgba(50,25,100,0.06);
 }
 
 .shop-panel h2 {
-  color: var(--primary);
+ color: var(--primary);
 }
 
+/* FOOTER */
+
 footer {
-  text-align: center;
-  color: var(--muted);
-  font-size: 13px;
-  line-height: 1.9;
-  padding: 25px 15px 35px;
+ text-align: center;
+ color: var(--muted);
+ font-size: 13px;
+ line-height: 1.9;
+ padding: 25px 15px 35px;
 }
 
 footer strong {
-  color: var(--primary);
+ color: var(--primary);
 }
+
+/* TABLETTE */
 
 @media (max-width: 900px) {
-  .grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
+ .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+ }
 }
 
+/* SMARTPHONE */
+
 @media (max-width: 650px) {
-  header {
-    padding: 40px 15px;
-  }
+ header {
+  padding: 40px 15px;
+ }
 
-  header h1 {
-    font-size: 27px;
-  }
+ header h1 {
+  font-size: 27px;
+ }
 
-  .grid {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 13px;
-  }
+ .grid {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 13px;
+ }
 
-  .card {
-    min-height: 155px;
-    padding: 20px 10px;
-  }
+ .card {
+  min-height: 155px;
+  padding: 20px 10px;
+ }
 
-  .card-title {
-    font-size: 15px;
-  }
+ .card-title {
+  font-size: 15px;
+ }
 
-  .card-icon {
-    font-size: 30px;
-  }
+ .card-icon {
+  font-size: 30px;
+ }
 
-  .container {
-    padding: 28px 15px;
-  }
+ .container {
+  padding: 28px 15px;
+ }
+
+ .section-title {
+  font-size: 23px;
+ }
+
+ .section-description {
+  font-size: 15px;
+ }
 }
 
 @media (max-width: 360px) {
-  .grid {
-    grid-template-columns: 1fr;
-  }
+ .grid {
+  grid-template-columns: 1fr;
+ }
+}
+
+@media (prefers-reduced-motion: reduce) {
+ .card {
+  transition: none;
+ }
 }
 </style>
 </head>
 
 <body>
-  <div style="text-align:left; padding:20px;">
-  <a href="https://akaruiz18.github.io/sales-box/"
-     style="
-       display:inline-block;
-       padding:12px 22px;
-       background:#5325b5;
-       color:white;
-       text-decoration:none;
-       border-radius:10px;
-       font-family:Arial,sans-serif;
-       font-weight:bold;
-     ">
-    📦 Retour à Sales Box
-  </a>
+
+<!-- RETOUR SALES BOX -->
+
+<div class="topbar">
+ <a
+  class="salesbox-button"
+  href="https://akaruiz18.github.io/sales-box/"
+ >
+  📦 Retour à Sales Box
+ </a>
 </div>
 
+<!-- HEADER -->
+
 <header>
-  <h1>🏪 SHOP ORGANISATION 🏪</h1>
-  <p>Une organisation simple, efficace et équitable</p>
+ <h1>🏪 SHOP ORGANISATION 🏪</h1>
+ <p>Une organisation simple, efficace et équitable</p>
 </header>
 
 <main class="container">
 
-  <!-- DISTRICTS -->
+ <!-- DISTRICTS -->
 
-  <section id="districtPage">
+ <section id="districtPage">
 
-    <h2 class="section-title">Sélectionnez votre district</h2>
+  <h2 class="section-title">
+   Sélectionnez votre district
+  </h2>
 
-    <p class="section-description">
-      Accédez à l'organisation de votre shop.
-    </p>
+  <p class="section-description">
+   Accédez à l'organisation de votre shop.
+  </p>
 
-    <div class="grid" id="districtGrid"></div>
+  <div class="grid" id="districtGrid"></div>
 
-    <p class="message" id="districtMessage">
-      Chargement des districts...
-    </p>
+  <p class="message" id="districtMessage">
+   Chargement des districts...
+  </p>
 
-  </section>
+ </section>
 
-  <!-- SHOPS -->
+ <!-- SHOPS -->
 
-  <section id="shopPage" class="hidden">
+ <section id="shopPage" class="hidden">
 
-    <button class="back-button" id="backDistricts">
-      ← Retour aux districts
-    </button>
-
-    <h2 class="section-title" id="districtTitle"></h2>
-
-    <p class="section-description">
-      Sélectionnez votre shop pour consulter son organisation.
-    </p>
-
-    <div class="grid" id="shopGrid"></div>
-
-    <p class="message" id="shopMessage"></p>
-
-  </section>
-
-  <!-- ORGANISATION DU SHOP -->
-
-  <section id="organisationPage" class="hidden">
-
-    <button class="back-button" id="backShops">
-      ← Retour aux shops
-    </button>
-
-    <div class="shop-panel">
-
-      <div style="font-size:48px">🏬</div>
-
-      <h2 id="selectedShopTitle"></h2>
-
-      <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin:22px 0;">
-
-  <button class="back-button" type="button"
-    onclick="location.href='manager.html'">
-    🔐 Espace Manager
+  <button
+   type="button"
+   class="back-button"
+   id="backDistricts"
+  >
+   ← Retour aux districts
   </button>
 
-</div>
+  <h2 class="section-title" id="districtTitle"></h2>
 
-      <p>
-        Bienvenue dans votre espace Shop Organisation.
-      </p>
+  <p class="section-description">
+   Sélectionnez votre shop pour consulter son organisation.
+  </p>
 
-      <p style="color:#77718a;line-height:1.6">
-        Votre shop est correctement sélectionné.
-        L'affichage des responsabilités et des tâches
-        administratives sera ajouté lors de la prochaine étape.
-      </p>
+  <div class="grid" id="shopGrid"></div>
 
-    </div>
+  <p class="message" id="shopMessage"></p>
 
-  </section>
+ </section>
+
+ <!-- ORGANISATION DU SHOP -->
+
+ <section id="organisationPage" class="hidden">
+
+  <button
+   type="button"
+   class="back-button"
+   id="backShops"
+  >
+   ← Retour aux shops
+  </button>
+
+  <div class="shop-panel">
+
+   <div style="font-size:48px">🏬</div>
+
+   <h2 id="selectedShopTitle"></h2>
+
+   <div style="
+    display:flex;
+    gap:12px;
+    justify-content:center;
+    flex-wrap:wrap;
+    margin:22px 0;
+   ">
+
+    <button
+     class="back-button"
+     type="button"
+     onclick="location.href='manager.html'"
+    >
+     🔐 Espace Manager
+    </button>
+
+   </div>
+
+   <p>
+    Bienvenue dans votre espace Shop Organisation.
+   </p>
+
+   <p style="color:#77718a;line-height:1.6">
+    Votre shop est correctement sélectionné.
+    L'affichage des responsabilités et des tâches
+    administratives sera ajouté lors de la prochaine étape.
+   </p>
+
+  </div>
+
+ </section>
 
 </main>
 
 <footer>
-  Designed & Developed by Jordi Meda<br>
-  <strong>Shop Organisation | The Power of Sales</strong>
+ Designed &amp; Developed by Jordi Meda<br>
+ <strong>Shop Organisation | The Power of Sales</strong>
 </footer>
 
 <script>
 
+/* CONFIGURATION SUPABASE */
+
 const SUPABASE_URL =
-  "https://wzcogwoujqyiaqaoueto.supabase.co";
+ "https://wzcogwoujqyiaqaoueto.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+ "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+/* ÉLÉMENTS */
 
 const districtPage =
-  document.getElementById("districtPage");
+ document.getElementById("districtPage");
 
 const shopPage =
-  document.getElementById("shopPage");
+ document.getElementById("shopPage");
 
 const organisationPage =
-  document.getElementById("organisationPage");
+ document.getElementById("organisationPage");
 
 const districtGrid =
-  document.getElementById("districtGrid");
+ document.getElementById("districtGrid");
 
 const shopGrid =
-  document.getElementById("shopGrid");
+ document.getElementById("shopGrid");
 
 const districtMessage =
-  document.getElementById("districtMessage");
+ document.getElementById("districtMessage");
 
 const shopMessage =
-  document.getElementById("shopMessage");
+ document.getElementById("shopMessage");
 
 const districtTitle =
-  document.getElementById("districtTitle");
+ document.getElementById("districtTitle");
 
 const selectedShopTitle =
-  document.getElementById("selectedShopTitle");
+ document.getElementById("selectedShopTitle");
 
 let selectedDistrict = null;
 
+/* LISTE DES DISTRICTS */
+
+const districtNames = [
+ "Wallonie 1",
+ "Wallonie 2",
+ "Wallonie 3",
+ "Vlaanderen 1",
+ "Vlaanderen 2",
+ "Vlaanderen 3",
+ "Vlaanderen 4",
+ "Bruxelles"
+];
+
+/* CONNEXION SUPABASE */
+
 async function supabaseGet(table, query = "") {
 
-  const response = await fetch(
-    `${SUPABASE_URL}/rest/v1/${table}?${query}`,
-    {
-      headers: {
-        "apikey": SUPABASE_KEY
-      }
-    }
-  );
-
-  if (!response.ok) {
-    throw new Error("Erreur Supabase : " + response.status);
+ const response = await fetch(
+  `${SUPABASE_URL}/rest/v1/${table}?${query}`,
+  {
+   headers: {
+    "apikey": SUPABASE_KEY
+   }
   }
+ );
 
-  return response.json();
+ if (!response.ok) {
+  throw new Error(
+   "Erreur Supabase : " + response.status
+  );
+ }
+
+ return response.json();
 }
+
+/* NAVIGATION */
 
 function showPage(page) {
 
-  districtPage.classList.add("hidden");
-  shopPage.classList.add("hidden");
-  organisationPage.classList.add("hidden");
+ districtPage.classList.add("hidden");
+ shopPage.classList.add("hidden");
+ organisationPage.classList.add("hidden");
 
-  page.classList.remove("hidden");
+ page.classList.remove("hidden");
 
-  window.scrollTo({
-    top: 0,
-    behavior: "smooth"
-  });
+ window.scrollTo({
+  top: 0,
+  behavior: "smooth"
+ });
 }
+
+/* CRÉATION DES CARTES */
 
 function createCard(icon, title, callback) {
 
-  const card = document.createElement("button");
+ const card = document.createElement("button");
 
-  card.type = "button";
-  card.className = "card";
+ card.type = "button";
+ card.className = "card";
 
-  const iconElement = document.createElement("div");
-  iconElement.className = "card-icon";
-  iconElement.textContent = icon;
+ const iconElement = document.createElement("div");
+ iconElement.className = "card-icon";
+ iconElement.textContent = icon;
 
-  const titleElement = document.createElement("div");
-  titleElement.className = "card-title";
-  titleElement.textContent = title;
+ const titleElement = document.createElement("div");
+ titleElement.className = "card-title";
+ titleElement.textContent = title;
 
-  const arrowElement = document.createElement("div");
-  arrowElement.className = "card-arrow";
-  arrowElement.textContent = "→";
+ const arrowElement = document.createElement("div");
+ arrowElement.className = "card-arrow";
+ arrowElement.textContent = "→";
 
-  card.appendChild(iconElement);
-  card.appendChild(titleElement);
-  card.appendChild(arrowElement);
+ card.appendChild(iconElement);
+ card.appendChild(titleElement);
+ card.appendChild(arrowElement);
 
-  card.addEventListener("click", callback);
+ card.addEventListener("click", callback);
 
-  return card;
+ return card;
 }
+
+/* CHARGEMENT DES DISTRICTS */
 
 async function loadDistricts() {
 
-  districtGrid.innerHTML = "";
-  districtMessage.textContent = "Chargement des districts...";
+ districtGrid.replaceChildren();
 
-  try {
+ districtMessage.textContent = "";
 
-    const districts = await supabaseGet(
-      "so_districts",
-      "select=id,name&order=name.asc"
-    );
+ let districts = [];
 
-    districtMessage.textContent = districts.length
-      ? ""
-      : "Aucun district disponible.";
+ try {
 
-    districts.forEach(district => {
-
-      const card = createCard(
-        "🏪",
-        district.name,
-        () => openDistrict(district)
-      );
-
-      districtGrid.appendChild(card);
-
-    });
-
-  } catch (error) {
-
-    console.error(error);
-
-    districtMessage.textContent =
-      "Impossible de charger les districts.";
-
-  }
-}
-
-async function openDistrict(district) {
-
-  selectedDistrict = district;
-
-  districtTitle.textContent = district.name;
-
-  showPage(shopPage);
-
-  shopGrid.innerHTML = "";
-  shopMessage.textContent = "Chargement des shops...";
-
-  try {
-
-    const shops = await supabaseGet(
-      "so_shops",
-      `select=id,name&district_id=eq.${district.id}&order=name.asc`
-    );
-
-    if (selectedDistrict.id !== district.id) return;
-
-    shopMessage.textContent = shops.length
-      ? ""
-      : "Aucun shop disponible pour ce district.";
-
-    shops.forEach(shop => {
-
-      const icon =
-        shop.name.toLowerCase().includes("flying")
-          ? "✈️"
-          : "🏬";
-
-      const card = createCard(
-        icon,
-        shop.name,
-        () => openShop(shop)
-      );
-
-      shopGrid.appendChild(card);
-
-    });
-
-  } catch (error) {
-
-    console.error(error);
-
-    shopMessage.textContent =
-      "Impossible de charger les shops.";
-
-  }
-}
-
-function openShop(shop) {
-
-  sessionStorage.setItem("so_shop_id", shop.id);
-  sessionStorage.setItem("so_shop_name", shop.name);
-
-  window.location.href = "organisation.html";
-}
-
-document.getElementById("backDistricts")
-  .addEventListener("click", () => {
-
-    selectedDistrict = null;
-    showPage(districtPage);
-
-  });
-
-document.getElementById("backShops")
-  .addEventListener("click", () => {
-
-    if (selectedDistrict) {
-      showPage(shopPage);
-    } else {
-      showPage(districtPage);
-    }
-
-  });
-
-async function initNavigation() {
- await loadDistricts();
-
- const params = new URLSearchParams(window.location.search);
-
- if (params.get("shops") === "1") {
-  const districts = await supabaseGet(
+  districts = await supabaseGet(
    "so_districts",
    "select=id,name&order=name.asc"
   );
 
-  const shopId = Number(sessionStorage.getItem("so_shop_id"));
+ } catch (error) {
 
-  if (shopId) {
-   const shops = await supabaseGet(
-    "so_shops",
-    `select=id,name,district_id&id=eq.${shopId}`
-   );
+  console.error(error);
 
-   if (shops.length) {
-    const district = districts.find(
-     d => d.id === shops[0].district_id
-    );
+  districtMessage.textContent =
+   "Impossible de vérifier les districts disponibles.";
 
-    if (district) {
-     await openDistrict(district);
+ }
+
+ districtNames.forEach(name => {
+
+  const district = districts.find(d =>
+   d.name.trim().toLowerCase() === name.toLowerCase()
+  );
+
+  const available =
+   name === "Wallonie 2" && Boolean(district);
+
+  const card = createCard(
+   name === "Bruxelles" ? "🏙️" : "🏪",
+   name,
+   () => {
+    if (available) {
+     openDistrict(district);
     }
    }
+  );
+
+  card.classList.add(
+   available ? "available" : "soon"
+  );
+
+  const arrow = card.querySelector(".card-arrow");
+
+  if (arrow) {
+   arrow.remove();
   }
+
+  const status = document.createElement("span");
+
+  status.className = "district-status";
+
+  if (available) {
+
+   status.textContent = "✅ Disponible";
+
+  } else {
+
+   status.textContent =
+    name === "Wallonie 2"
+    ? "Indisponible temporairement"
+    : "Bientôt disponible";
+
+   card.disabled = true;
+
+  }
+
+  card.appendChild(status);
+
+  districtGrid.appendChild(card);
+
+ });
+
+}
+
+/* CHARGEMENT DES SHOPS */
+
+async function openDistrict(district) {
+
+ selectedDistrict = district;
+
+ districtTitle.textContent = district.name;
+
+ showPage(shopPage);
+
+ shopGrid.replaceChildren();
+
+ shopMessage.textContent = "Chargement des shops...";
+
+ try {
+
+  const shops = await supabaseGet(
+   "so_shops",
+   `select=id,name&district_id=eq.${district.id}&order=name.asc`
+  );
+
+  if (
+   !selectedDistrict ||
+   selectedDistrict.id !== district.id
+  ) {
+   return;
+  }
+
+  shopMessage.textContent = shops.length
+   ? ""
+   : "Aucun shop disponible pour ce district.";
+
+  shops.forEach(shop => {
+
+   const icon =
+    shop.name.toLowerCase().includes("flying")
+    ? "✈️"
+    : "🏬";
+
+   const card = createCard(
+    icon,
+    shop.name,
+    () => openShop(shop)
+   );
+
+   shopGrid.appendChild(card);
+
+  });
+
+ } catch (error) {
+
+  console.error(error);
+
+  shopMessage.textContent =
+   "Impossible de charger les shops.";
+
  }
+}
+
+/* OUVERTURE D'UN SHOP */
+
+function openShop(shop) {
+
+ sessionStorage.setItem("so_shop_id", shop.id);
+ sessionStorage.setItem("so_shop_name", shop.name);
+
+ window.location.href = "organisation.html";
+}
+
+/* RETOUR AUX DISTRICTS */
+
+document.getElementById("backDistricts")
+ .addEventListener("click", () => {
+
+  selectedDistrict = null;
+
+  showPage(districtPage);
+
+ });
+
+/* RETOUR AUX SHOPS */
+
+document.getElementById("backShops")
+ .addEventListener("click", () => {
+
+  if (selectedDistrict) {
+   showPage(shopPage);
+  } else {
+   showPage(districtPage);
+  }
+
+ });
+
+/* INITIALISATION */
+
+async function initNavigation() {
+
+ await loadDistricts();
+
+ const params =
+  new URLSearchParams(window.location.search);
+
+ if (params.get("shops") === "1") {
+
+  try {
+
+   const districts = await supabaseGet(
+    "so_districts",
+    "select=id,name&order=name.asc"
+   );
+
+   const shopId = Number(
+    sessionStorage.getItem("so_shop_id")
+   );
+
+   if (shopId) {
+
+    const shops = await supabaseGet(
+     "so_shops",
+     `select=id,name,district_id&id=eq.${shopId}`
+    );
+
+    if (shops.length) {
+
+     const district = districts.find(
+      d => d.id === shops[0].district_id
+     );
+
+     if (district) {
+      await openDistrict(district);
+     }
+
+    }
+
+   }
+
+  } catch (error) {
+
+   console.error(error);
+
+   districtMessage.textContent =
+    "Impossible de retrouver le district du shop.";
+
+  }
+
+ }
+
 }
 
 initNavigation();
