@@ -705,7 +705,16 @@ async function openDistrict(district) {
   shopMessage.textContent = shops.length
    ? ""
    : "Aucun shop disponible pour ce district.";
+shops.sort((a, b) => {
 
+ if (a.name === "Flying") return 1;
+ if (b.name === "Flying") return -1;
+
+ return a.name.localeCompare(b.name, "fr", {
+  sensitivity: "base"
+ });
+
+});
   shops.forEach(shop => {
 
    const icon =
