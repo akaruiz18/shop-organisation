@@ -499,13 +499,10 @@ async function openDistrict(district) {
 
 function openShop(shop) {
 
-  selectedShopTitle.textContent = shop.name;
-
-  // Identifiant conservé pour la future interface
   sessionStorage.setItem("so_shop_id", shop.id);
   sessionStorage.setItem("so_shop_name", shop.name);
 
-  showPage(organisationPage);
+  window.location.href = "organisation.html";
 }
 
 document.getElementById("backDistricts")
