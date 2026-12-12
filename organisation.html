@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Organisation du shop | Shop Organisation</title>
+
+<style>
+:root {
+  --primary:#5325b5;
+  --background:#f5f3fb;
+  --text:#211447;
+  --muted:#77718a;
+  --border:#e9e4f3;
+  --success:#17824a;
+  --danger:#c43b48;
+  --warning:#b66a00;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(110deg,#432096,#6739cc);
+  color:white;
+  text-align:center;
+  padding:38px 20px;
+}
+
+header h1 {
+  margin:0;
+  font-size:30px;
+}
+
+header p {
+  margin:10px 0 0;
+  opacity:.9;
+}
+
+main {
+  max-width:1050px;
+  margin:30px auto;
+  padding:0 18px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:22px;
+  box-shadow:0 8px 22px rgba(50,25,100,.05);
+}
+
+h2 {
+  color:var(--primary);
+  margin-top:0;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  font-size:14px;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:#ece5fc;
+  color:var(--primary);
+}
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+.task {
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:20px;
+  margin-top:15px;
+  background:#faf9fe;
+}
+
+.task.done {
+  background:#effaf3;
+  border-color:#b9e4c8;
+}
+
+.task.late {
+  background:#fff8ed;
+  border-color:#f0d6a5;
+}
+
+.task h3 {
+  margin:0 0 12px;
+  color:var(--primary);
+}
+
+.task p {
+  margin:8px 0;
+  line-height:1.5;
+}
+
+.badge {
+  display:inline-block;
+  padding:6px 11px;
+  border-radius:20px;
+  font-size:12px;
+  font-weight:bold;
+  margin:10px 0;
+}
+
+.todoBadge {
+  background:#fce9ec;
+  color:var(--danger);
+}
+
+.doneBadge {
+  background:#d9f3e2;
+  color:var(--success);
+}
+
+.lateBadge {
+  background:#ffebc9;
+  color:var(--warning);
+}
+
+select {
+  width:100%;
+  padding:13px;
+  border:1px solid #d9d4e5;
+  border-radius:10px;
+  font:inherit;
+  margin:12px 0;
+}
+
+.message {
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.error {
+  color:var(--danger);
+}
+
+.hidden {
+  display:none!important;
+}
+
+.validation {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:15px;
+  margin-top:15px;
+}
+
+footer {
+  text-align:center;
+  padding:30px 15px;
+  font-size:13px;
+  line-height:1.9;
+  color:var(--muted);
+}
+
+footer strong {
+  color:var(--primary);
+}
+
+@media(max-width:600px) {
+  header h1 {font-size:24px}
+  .card {padding:18px}
+  .task {padding:15px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏪 Shop Organisation</h1>
+  <p>Les responsabilités de votre shop</p>
+</header>
+
+<main>
+
+  <div class="actions">
+    <button class="secondary"
+      onclick="location.href='index.html'">
+      ← Retour aux shops
+    </button>
+
+    <button class="secondary"
+      onclick="location.href='manager.html'">
+      🔐 Manager
+    </button>
+
+    <button class="secondary" onclick="loadData()">
+      🔄 Actualiser
+    </button>
+  </div>
+
+  <section class="card">
+    <h2 id="shopTitle">Chargement...</h2>
+    <p id="todayLabel"></p>
+    <p id="status" class="message"></p>
+  </section>
+
+  <section class="card">
+    <h2>📋 Tâches du jour</h2>
+    <div id="todayTasks">
+      Chargement des responsabilités...
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>⏰ Tâches en retard</h2>
+    <p class="message">
+      Les tâches non effectuées apparaissent ici
+      uniquement si leur report automatique est activé.
+    </p>
+
+    <div id="lateTasks"></div>
+  </section>
+
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const shopId =
+  Number(sessionStorage.getItem("so_shop_id"));
+
+const shopName =
+  sessionStorage.getItem("so_shop_name");
+
+const $ = id => document.getElementById(id);
+
+let sellers = [];
+let tasks = [];
+let assignments = [];
+let completions = [];
+
+function todayBelgium() {
+  return new Intl.DateTimeFormat("en-CA", {
+    timeZone:"Europe/Brussels",
+    year:"numeric",
+    month:"2-digit",
+    day:"2-digit"
+  }).format(new Date());
+}
+
+function formatDate(date) {
+  const [y,m,d]=date.split("-");
+  return `${d}/${m}/${y}`;
+}
+
+function dayNumber(date) {
+  const d=new Date(date+"T12:00:00Z");
+  const day=d.getUTCDay();
+  return day===0 ? 7 : day;
+}
+
+function previousDate(date) {
+  const d=new Date(date+"T12:00:00Z");
+  d.setUTCDate(d.getUTCDate()-1);
+  return d.toISOString().slice(0,10);
+}
+
+async function api(path,options={}) {
+  const response=await fetch(
+    SUPABASE_URL+"/rest/v1/"+path,
+    {
+      ...options,
+      headers:{
+        apikey:SUPABASE_KEY,
+        "Content-Type":"application/json",
+        ...(options.headers||{})
+      }
+    }
+  );
+
+  const text=await response.text();
+  let data;
+
+  try {
+    data=text?JSON.parse(text):null;
+  } catch {
+    data=text;
+  }
+
+  if(!response.ok) {
+    throw new Error(
+      data?.message ||
+      "Erreur Supabase "+response.status
+    );
+  }
+
+  return data;
+}
+
+async function rpc(name,params) {
+  return api("rpc/"+name,{
+    method:"POST",
+    body:JSON.stringify(params)
+  });
+}
+
+function sellerName(id) {
+  return sellers.find(s=>s.id===id)?.name
+    || "Non défini";
+}
+
+function getAssignment(taskId,date) {
+  return assignments.find(a=>
+    a.task_id===taskId &&
+    a.start_date<=date &&
+    a.end_date>=date
+  );
+}
+
+function getCompletion(taskId,date) {
+  return completions.find(c=>
+    c.task_id===taskId &&
+    c.scheduled_date===date
+  );
+}
+
+function createTaskCard(task,date,isLate=false) {
+  const assignment=getAssignment(task.id,date);
+  const completion=getCompletion(task.id,date);
+
+  const card=document.createElement("div");
+  card.className="task";
+
+  if(completion) card.classList.add("done");
+  else if(isLate) card.classList.add("late");
+
+  const title=document.createElement("h3");
+  title.textContent=task.name;
+  card.appendChild(title);
+
+  if(task.description) {
+    const description=document.createElement("p");
+    description.textContent=task.description;
+    card.appendChild(description);
+  }
+
+  const responsible=document.createElement("p");
+  responsible.textContent=
+    "👤 Responsable : "+
+    sellerName(assignment.seller_id);
+
+  const backup=document.createElement("p");
+  backup.textContent=
+    "🔄 Backup : "+
+    (assignment.backup_id
+      ?sellerName(assignment.backup_id)
+      :"Aucun");
+
+  card.append(responsible,backup);
+
+  const badge=document.createElement("span");
+  badge.className="badge";
+
+  if(completion) {
+    badge.classList.add("doneBadge");
+    badge.textContent="✅ Effectuée";
+  } else if(isLate) {
+    badge.classList.add("lateBadge");
+    badge.textContent="⏰ En retard";
+  } else {
+    badge.classList.add("todoBadge");
+    badge.textContent="À effectuer";
+  }
+
+  card.appendChild(badge);
+
+  if(isLate) {
+    const dateText=document.createElement("p");
+    dateText.textContent=
+      "Prévue le "+formatDate(date);
+    card.appendChild(dateText);
+  }
+
+  if(completion) {
+    const completed=document.createElement("p");
+    completed.textContent=
+      "Réalisée par : "+
+      sellerName(completion.completed_by);
+    card.appendChild(completed);
+  } else {
+    const button=document.createElement("button");
+    button.textContent="✅ Tâche effectuée";
+
+    button.addEventListener("click",()=>{
+      showValidation(card,task,date,button);
+    });
+
+    card.appendChild(button);
+  }
+
+  return card;
+}
+
+function showValidation(card,task,date,button) {
+  const existing=card.querySelector(".validation");
+
+  if(existing) {
+    existing.remove();
+    return;
+  }
+
+  const panel=document.createElement("div");
+  panel.className="validation";
+
+  const label=document.createElement("strong");
+  label.textContent=
+    "Qui a réellement effectué cette tâche ?";
+
+  const select=document.createElement("select");
+
+  const placeholder=document.createElement("option");
+  placeholder.value="";
+  placeholder.textContent="Sélectionnez un vendeur";
+  select.appendChild(placeholder);
+
+  sellers.filter(s=>s.active).forEach(s=>{
+    const option=document.createElement("option");
+    option.value=s.id;
+    option.textContent=s.name;
+    select.appendChild(option);
+  });
+
+  const confirm=document.createElement("button");
+  confirm.textContent="Confirmer la validation";
+
+  const feedback=document.createElement("p");
+  feedback.className="message";
+
+  confirm.addEventListener("click",async()=>{
+    const sellerId=Number(select.value);
+
+    if(!sellerId) {
+      feedback.textContent=
+        "Sélectionnez le vendeur ayant effectué la tâche.";
+      return;
+    }
+
+    confirm.disabled=true;
+    button.disabled=true;
+
+    try {
+      await rpc("so_complete_task",{
+        p_task_id:task.id,
+        p_seller_id:sellerId,
+        p_scheduled_date:date
+      });
+
+      await loadData();
+
+    } catch(error) {
+      feedback.textContent=error.message;
+      feedback.classList.add("error");
+      confirm.disabled=false;
+      button.disabled=false;
+    }
+  });
+
+  panel.append(label,select,confirm,feedback);
+  card.appendChild(panel);
+}
+
+function renderTasks() {
+  const today=todayBelgium();
+
+  const todayContainer=$("todayTasks");
+  const lateContainer=$("lateTasks");
+
+  todayContainer.replaceChildren();
+  lateContainer.replaceChildren();
+
+  let todayCount=0;
+  let lateCount=0;
+
+  tasks.filter(t=>t.active).forEach(task=>{
+    const assignment=getAssignment(task.id,today);
+
+    if(
+      assignment &&
+      (task.weekdays||[]).includes(dayNumber(today))
+    ) {
+      todayContainer.appendChild(
+        createTaskCard(task,today)
+      );
+      todayCount++;
+    }
+
+    if(task.carry_over) {
+      const firstAssignment=assignments
+        .filter(a=>a.task_id===task.id)
+        .sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];
+
+      if(!firstAssignment) return;
+
+      let date=previousDate(today);
+      let checked=0;
+
+      while(date>=firstAssignment.start_date && checked<365) {
+        const oldAssignment=getAssignment(task.id,date);
+
+        if(
+          oldAssignment &&
+          (task.weekdays||[]).includes(dayNumber(date)) &&
+          !getCompletion(task.id,date)
+        ) {
+          lateContainer.appendChild(
+            createTaskCard(task,date,true)
+          );
+          lateCount++;
+        }
+
+        date=previousDate(date);
+        checked++;
+      }
+    }
+  });
+
+  if(!todayCount) {
+    todayContainer.textContent=
+      "Aucune tâche prévue aujourd'hui.";
+  }
+
+  if(!lateCount) {
+    lateContainer.textContent=
+      "Aucune tâche en retard.";
+  }
+}
+
+async function loadData() {
+  $("status").textContent="Actualisation des tâches...";
+
+  try {
+    const today=todayBelgium();
+
+    const [
+      sellerData,
+      taskData,
+      assignmentData,
+      completionData
+    ]=await Promise.all([
+      api(
+        `so_sellers?select=id,name,active`+
+        `&shop_id=eq.${shopId}`
+      ),
+
+      api(
+        `so_tasks?select=*`+
+        `&shop_id=eq.${shopId}`
+      ),
+
+      api(
+        "so_assignments?select="+
+        "id,task_id,seller_id,backup_id,start_date,end_date,"+
+        "so_tasks!inner(shop_id)"+
+        `&so_tasks.shop_id=eq.${shopId}`+
+        "&order=start_date.desc&limit=10000"
+      ),
+
+      api(
+        "so_completions?select="+
+        "task_id,completed_by,scheduled_date,"+
+        "so_tasks!inner(shop_id)"+
+        `&so_tasks.shop_id=eq.${shopId}`+
+        "&order=scheduled_date.desc&limit=10000"
+      )
+    ]);
+
+    sellers=sellerData;
+    tasks=taskData;
+    assignments=assignmentData;
+    completions=completionData;
+
+    renderTasks();
+
+    $("status").textContent=
+      "Dernière actualisation : "+
+      new Date().toLocaleTimeString("fr-BE");
+
+  } catch(error) {
+    $("status").textContent=
+      "Erreur : "+error.message;
+    $("status").classList.add("error");
+  }
+}
+
+function init() {
+  if(!Number.isInteger(shopId)||shopId<=0) {
+    $("shopTitle").textContent="Aucun shop sélectionné";
+    $("status").textContent=
+      "Retournez à l'accueil et sélectionnez votre shop.";
+    return;
+  }
+
+  $("shopTitle").textContent=
+    "🏬 "+(shopName||"Shop sélectionné");
+
+  $("todayLabel").textContent=
+    "Organisation du "+formatDate(todayBelgium());
+
+  loadData();
+
+  // Actualisation automatique toutes les 30 secondes
+  setInterval(loadData,30000);
+}
+
+init();
+
+</script>
+</body>
+</html>
