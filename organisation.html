@@ -236,6 +236,55 @@ footer strong {
     outline: 3px solid #a782ff;
     outline-offset: 3px;
 }
+  /* Mise en évidence des responsables et backups */
+
+.people-box {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    margin: 18px 0;
+}
+
+.person {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+    padding: 13px;
+    border-radius: 11px;
+    min-width: 0;
+}
+
+.person span {
+    font-size: 11px;
+    font-weight: bold;
+    letter-spacing: 0.5px;
+}
+
+.person strong {
+    font-size: 18px;
+    line-height: 1.3;
+    overflow-wrap: anywhere;
+}
+
+.responsible {
+    background: #ebe3ff;
+    border: 1px solid #d6c5ff;
+    color: #351184;
+}
+
+.backup {
+    background: #e8f1ff;
+    border: 1px solid #c8dcff;
+    color: #17529a;
+}
+
+/* Adaptation aux petits écrans */
+
+@media (max-width: 450px) {
+    .people-box {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 </head>
 
@@ -426,19 +475,35 @@ function createTaskCard(task,date,isLate=false) {
     card.appendChild(description);
   }
 
-  const responsible=document.createElement("p");
-  responsible.textContent=
-    "👤 Responsable : "+
-    sellerName(assignment.seller_id);
+  const peopleBox=document.createElement("div");
+peopleBox.className="people-box";
 
-  const backup=document.createElement("p");
-  backup.textContent=
-    "🔄 Backup : "+
-    (assignment.backup_id
-      ?sellerName(assignment.backup_id)
-      :"Aucun");
+const responsible=document.createElement("div");
+responsible.className="person responsible";
 
-  card.append(responsible,backup);
+const responsibleLabel=document.createElement("span");
+responsibleLabel.textContent="👤 RESPONSABLE";
+
+const responsibleName=document.createElement("strong");
+responsibleName.textContent=sellerName(assignment.seller_id);
+
+responsible.append(responsibleLabel,responsibleName);
+
+const backup=document.createElement("div");
+backup.className="person backup";
+
+const backupLabel=document.createElement("span");
+backupLabel.textContent="🔄 BACKUP";
+
+const backupName=document.createElement("strong");
+backupName.textContent=assignment.backup_id
+ ?sellerName(assignment.backup_id)
+ :"Aucun";
+
+backup.append(backupLabel,backupName);
+
+peopleBox.append(responsible,backup);
+card.appendChild(peopleBox);
 
   const badge=document.createElement("span");
   badge.className="badge";
