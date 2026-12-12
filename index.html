@@ -539,7 +539,39 @@ document.getElementById("backShops")
 
   });
 
-loadDistricts();
+async function initNavigation() {
+ await loadDistricts();
+
+ const params = new URLSearchParams(window.location.search);
+
+ if (params.get("shops") === "1") {
+  const districts = await supabaseGet(
+   "so_districts",
+   "select=id,name&order=name.asc"
+  );
+
+  const shopId = Number(sessionStorage.getItem("so_shop_id"));
+
+  if (shopId) {
+   const shops = await supabaseGet(
+    "so_shops",
+    `select=id,name,district_id&id=eq.${shopId}`
+   );
+
+   if (shops.length) {
+    const district = districts.find(
+     d => d.id === shops[0].district_id
+    );
+
+    if (district) {
+     await openDistrict(district);
+    }
+   }
+  }
+ }
+}
+
+initNavigation();
 
 </script>
 
