@@ -3,7 +3,6 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
 <title>Shop Organisation | The Power of Sales</title>
 
 <style>
@@ -28,9 +27,13 @@ body {
  color: var(--text);
 }
 
-/* NAVIGATION SALES BOX */
+/* NAVIGATION */
 
 .topbar {
+ display: flex;
+ align-items: center;
+ gap: 20px;
+ flex-wrap: wrap;
  padding: 15px 20px;
  background: var(--background);
 }
@@ -48,6 +51,21 @@ body {
 
 .salesbox-button:hover {
  background: #351184;
+}
+
+.top-back-button {
+ border: none;
+ background: #ece5fc;
+ color: var(--primary);
+ border-radius: 10px;
+ padding: 12px 20px;
+ font-size: 13px;
+ font-weight: bold;
+ cursor: pointer;
+}
+
+.top-back-button:hover {
+ background: #ded1fa;
 }
 
 /* HEADER */
@@ -132,8 +150,9 @@ header p {
 }
 
 .card:focus-visible,
-.back-button:focus-visible,
-.salesbox-button:focus-visible {
+.top-back-button:focus-visible,
+.salesbox-button:focus-visible,
+.back-button:focus-visible {
  outline: 3px solid #a782ff;
  outline-offset: 3px;
 }
@@ -172,11 +191,6 @@ header p {
  cursor: default;
 }
 
-#districtGrid .card.soon:hover {
- transform: none;
- box-shadow: 0 8px 22px rgba(50,25,100,0.06);
-}
-
 .district-status {
  display: inline-block;
  margin-top: 14px;
@@ -196,7 +210,7 @@ header p {
  color: #82798e;
 }
 
-/* BOUTONS RETOUR */
+/* BOUTONS */
 
 .back-button {
  border: none;
@@ -324,19 +338,22 @@ footer strong {
 
 <body>
 
-<!-- RETOUR SALES BOX -->
+<!-- NAVIGATION SUPÉRIEURE -->
 
 <div class="topbar">
 
- <a class="salesbox-button"
-    href="https://akaruiz18.github.io/sales-box/">
+ <a
+  class="salesbox-button"
+  href="https://akaruiz18.github.io/sales-box/"
+ >
   📦 Retour à Sales Box
  </a>
 
  <button
   type="button"
-  class="back-button hidden"
-  id="topBackDistricts">
+  class="top-back-button hidden"
+  id="topBackDistricts"
+ >
   ← Retour aux districts
  </button>
 
@@ -374,14 +391,6 @@ footer strong {
  <!-- SHOPS -->
 
  <section id="shopPage" class="hidden">
-
-  <button
-   type="button"
-   class="back-button"
-   id="backDistricts"
-  >
-   ← Retour aux districts
-  </button>
 
   <h2 class="section-title" id="districtTitle"></h2>
 
@@ -491,6 +500,9 @@ const districtTitle =
 const selectedShopTitle =
  document.getElementById("selectedShopTitle");
 
+const topBackDistricts =
+ document.getElementById("topBackDistricts");
+
 let selectedDistrict = null;
 
 /* LISTE DES DISTRICTS */
@@ -537,6 +549,11 @@ function showPage(page) {
  organisationPage.classList.add("hidden");
 
  page.classList.remove("hidden");
+
+ topBackDistricts.classList.toggle(
+  "hidden",
+  page !== shopPage
+ );
 
  window.scrollTo({
   top: 0,
@@ -727,14 +744,13 @@ function openShop(shop) {
 
 /* RETOUR AUX DISTRICTS */
 
-document.getElementById("backDistricts")
- .addEventListener("click", () => {
+topBackDistricts.addEventListener("click", () => {
 
-  selectedDistrict = null;
+ selectedDistrict = null;
 
-  showPage(districtPage);
+ showPage(districtPage);
 
- });
+});
 
 /* RETOUR AUX SHOPS */
 
