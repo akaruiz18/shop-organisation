@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Attributions | Shop Organisation</title>
+
+<style>
+:root {
+  --primary:#5325b5;
+  --background:#f5f3fb;
+  --text:#211447;
+  --muted:#77718a;
+  --border:#e9e4f3;
+}
+
+* {box-sizing:border-box}
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(110deg,#432096,#6739cc);
+  color:white;
+  text-align:center;
+  padding:38px 20px;
+}
+
+header h1 {margin:0;font-size:30px}
+header p {margin:10px 0 0}
+
+main {
+  max-width:1000px;
+  margin:30px auto;
+  padding:0 18px;
+}
+
+.card {
+  background:white;
+  padding:25px;
+  border-radius:18px;
+  border:1px solid var(--border);
+  margin-bottom:22px;
+  box-shadow:0 8px 22px rgba(50,25,100,.05);
+}
+
+h2 {color:var(--primary);margin-top:0}
+
+label {
+  display:block;
+  font-weight:bold;
+  margin:18px 0 8px;
+}
+
+input,select {
+  width:100%;
+  padding:13px;
+  border:1px solid #d9d4e5;
+  border-radius:10px;
+  font:inherit;
+  background:white;
+}
+
+button {
+  background:var(--primary);
+  color:white;
+  border:0;
+  border-radius:10px;
+  padding:13px 20px;
+  font-weight:bold;
+  cursor:pointer;
+  font-size:15px;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:#ece5fc;
+  color:var(--primary);
+}
+
+.actions {
+  display:flex;
+  flex-wrap:wrap;
+  gap:10px;
+  margin:20px 0;
+}
+
+.hidden {display:none!important}
+
+.message {
+  color:var(--muted);
+  margin-top:15px;
+  line-height:1.5;
+}
+
+.success {color:#17824a}
+.error {color:#c43b48}
+
+.assignment {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:17px;
+  margin-top:12px;
+  background:#faf9fe;
+}
+
+.assignment strong {
+  color:var(--primary);
+}
+
+.assignment p {
+  margin:9px 0;
+  line-height:1.5;
+}
+
+.badge {
+  display:inline-block;
+  background:#ece5fc;
+  color:var(--primary);
+  border-radius:20px;
+  padding:6px 11px;
+  font-size:12px;
+  font-weight:bold;
+}
+
+footer {
+  text-align:center;
+  padding:30px 15px;
+  font-size:13px;
+  line-height:1.9;
+  color:var(--muted);
+}
+
+footer strong {color:var(--primary)}
+
+@media(max-width:600px) {
+  header h1 {font-size:24px}
+  .card {padding:18px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏪 Shop Organisation</h1>
+  <p>Attribution des responsabilités</p>
+</header>
+
+<main>
+
+  <div class="actions">
+    <button class="secondary"
+      onclick="location.href='manager.html'">
+      ← Retour Manager
+    </button>
+  </div>
+
+  <section class="card">
+    <h2 id="shopTitle">Chargement...</h2>
+    <p id="shopMessage" class="message"></p>
+  </section>
+
+  <section class="card">
+    <h2>🔄 Nouvelle attribution</h2>
+
+    <label for="pin">Code PIN Manager</label>
+    <input
+      type="password"
+      id="pin"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Introduisez votre PIN">
+
+    <label for="task">Tâche administrative</label>
+    <select id="task">
+      <option value="">Chargement...</option>
+    </select>
+
+    <label for="mode">Mode d'attribution</label>
+    <select id="mode">
+      <option value="automatic">
+        🔄 Attribution automatique
+      </option>
+      <option value="manual">
+        ✋ Attribution manuelle
+      </option>
+    </select>
+
+    <div id="manualFields" class="hidden">
+
+      <label for="seller">Responsable</label>
+      <select id="seller"></select>
+
+      <label for="backup">Backup</label>
+      <select id="backup"></select>
+
+    </div>
+
+    <label for="startDate">Date de début</label>
+    <input type="date" id="startDate">
+
+    <div class="actions">
+      <button id="assignButton">
+        ✅ Valider l'attribution
+      </button>
+    </div>
+
+    <p id="result" class="message" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+    <h2>📋 Responsabilités attribuées</h2>
+
+    <p class="message">
+      Retrouvez les responsables, les backups
+      et les périodes d'attribution.
+    </p>
+
+    <div id="assignmentList">
+      Chargement...
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const shopId =
+  Number(sessionStorage.getItem("so_shop_id"));
+
+const shopName =
+  sessionStorage.getItem("so_shop_name");
+
+const $ = id => document.getElementById(id);
+
+let sellers = [];
+let tasks = [];
+
+async function api(path,options={}) {
+
+  const response = await fetch(
+    SUPABASE_URL+"/rest/v1/"+path,
+    {
+      ...options,
+      headers:{
+        apikey:SUPABASE_KEY,
+        "Content-Type":"application/json",
+        ...(options.headers||{})
+      }
+    }
+  );
+
+  const text=await response.text();
+
+  let data;
+
+  try {
+    data=text?JSON.parse(text):null;
+  } catch {
+    data=text;
+  }
+
+  if(!response.ok) {
+    throw new Error(
+      data?.message ||
+      "Erreur Supabase "+response.status
+    );
+  }
+
+  return data;
+}
+
+async function rpc(name,params) {
+
+  return api("rpc/"+name,{
+    method:"POST",
+    body:JSON.stringify(params)
+  });
+
+}
+
+function addOption(select,value,text) {
+
+  const option=document.createElement("option");
+
+  option.value=value;
+  option.textContent=text;
+
+  select.appendChild(option);
+}
+
+function showResult(text,error=false) {
+
+  $("result").textContent=text;
+  $("result").className=
+    "message "+(error?"error":"success");
+
+}
+
+function localDate() {
+
+  const d=new Date();
+
+  const year=d.getFullYear();
+  const month=String(d.getMonth()+1).padStart(2,"0");
+  const day=String(d.getDate()).padStart(2,"0");
+
+  return `${year}-${month}-${day}`;
+}
+
+function formatDate(date) {
+
+  if(!date)return "";
+
+  const [y,m,d]=date.split("-");
+
+  return `${d}/${m}/${y}`;
+}
+
+function updateMode() {
+
+  $("manualFields").classList.toggle(
+    "hidden",
+    $("mode").value!=="manual"
+  );
+
+}
+
+$("mode").addEventListener("change",updateMode);
+
+async function loadData() {
+
+  const [sellerData,taskData]=await Promise.all([
+
+    api(
+      `so_sellers?select=id,name,active`+
+      `&shop_id=eq.${shopId}&order=name.asc`
+    ),
+
+    api(
+      `so_tasks?select=id,name,active,rotation_days`+
+      `&shop_id=eq.${shopId}&order=name.asc`
+    )
+
+  ]);
+
+  sellers=sellerData.filter(s=>s.active);
+  tasks=taskData.filter(t=>t.active);
+
+  $("task").replaceChildren();
+  $("seller").replaceChildren();
+  $("backup").replaceChildren();
+
+  addOption($("task"),"","Sélectionnez une tâche");
+
+  tasks.forEach(t=>{
+    addOption($("task"),t.id,t.name);
+  });
+
+  addOption($("seller"),"","Sélectionnez un vendeur");
+  addOption($("backup"),"","Aucun backup");
+
+  sellers.forEach(s=>{
+
+    addOption($("seller"),s.id,s.name);
+    addOption($("backup"),s.id,s.name);
+
+  });
+
+  $("assignButton").disabled=
+    !tasks.length || !sellers.length;
+
+}
+
+async function loadAssignments() {
+
+  const assignments=await api(
+    "so_assignments?select="+
+    "id,task_id,seller_id,backup_id,"+
+    "start_date,end_date,assignment_mode,"+
+    "so_tasks!inner(name,shop_id),"+
+    "responsable:so_sellers!so_assignments_seller_id_fkey(name),"+
+    "remplacant:so_sellers!so_assignments_backup_id_fkey(name)"+
+    `&so_tasks.shop_id=eq.${shopId}`+
+    "&order=start_date.desc&limit=100"
+  );
+
+  const list=$("assignmentList");
+
+  list.replaceChildren();
+
+  if(!assignments.length) {
+
+    list.textContent=
+      "Aucune responsabilité attribuée.";
+
+    return;
+  }
+
+  assignments.forEach(a=>{
+
+    const item=document.createElement("div");
+    item.className="assignment";
+
+    const title=document.createElement("strong");
+    title.textContent=a.so_tasks?.name||"Tâche";
+
+    const responsible=document.createElement("p");
+    responsible.textContent=
+      "👤 Responsable : "+
+      (a.responsable?.name||"Non défini");
+
+    const backup=document.createElement("p");
+    backup.textContent=
+      "🔄 Backup : "+
+      (a.remplacant?.name||"Aucun");
+
+    const dates=document.createElement("p");
+    dates.textContent=
+      "📅 Du "+formatDate(a.start_date)+
+      " au "+formatDate(a.end_date);
+
+    const badge=document.createElement("span");
+    badge.className="badge";
+    badge.textContent=
+      a.assignment_mode==="automatic"
+        ?"Attribution automatique"
+        :"Attribution manuelle";
+
+    item.append(
+      title,
+      responsible,
+      backup,
+      dates,
+      badge
+    );
+
+    list.appendChild(item);
+
+  });
+
+}
+
+async function assign() {
+
+  const pin=$("pin").value.trim();
+  const taskId=Number($("task").value);
+  const startDate=$("startDate").value;
+  const mode=$("mode").value;
+
+  if(!pin) {
+    showResult("Introduisez votre PIN.",true);
+    return;
+  }
+
+  if(!taskId) {
+    showResult("Sélectionnez une tâche.",true);
+    return;
+  }
+
+  if(!startDate) {
+    showResult("Choisissez une date.",true);
+    return;
+  }
+
+  const button=$("assignButton");
+  button.disabled=true;
+
+  try {
+
+    if(mode==="automatic") {
+
+      await rpc("so_assign_auto",{
+        p_pin:pin,
+        p_task_id:taskId,
+        p_start_date:startDate
+      });
+
+    } else {
+
+      const sellerId=Number($("seller").value);
+      const backupId=$("backup").value
+        ?Number($("backup").value)
+        :null;
+
+      if(!sellerId) {
+        throw new Error(
+          "Sélectionnez un responsable."
+        );
+      }
+
+      if(backupId===sellerId) {
+        throw new Error(
+          "Le backup doit être différent du responsable."
+        );
+      }
+
+      await rpc("so_assign_manual",{
+        p_pin:pin,
+        p_task_id:taskId,
+        p_seller_id:sellerId,
+        p_backup_id:backupId,
+        p_start_date:startDate
+      });
+
+    }
+
+    $("pin").value="";
+
+    showResult(
+      "✅ Attribution enregistrée avec succès."
+    );
+
+    await loadAssignments();
+
+  } catch(error) {
+
+    showResult(error.message,true);
+
+  } finally {
+
+    button.disabled=false;
+
+  }
+
+}
+
+$("assignButton").addEventListener("click",assign);
+
+async function init() {
+
+  $("startDate").value=localDate();
+
+  if(!Number.isInteger(shopId)||shopId<=0) {
+
+    $("shopTitle").textContent=
+      "Aucun shop sélectionné";
+
+    $("shopMessage").textContent=
+      "Retournez à l'accueil et sélectionnez un shop.";
+
+    $("assignButton").disabled=true;
+
+    return;
+  }
+
+  $("shopTitle").textContent=
+    "🏬 "+(shopName||"Shop sélectionné");
+
+  try {
+
+    await loadData();
+    await loadAssignments();
+
+  } catch(error) {
+
+    $("shopMessage").textContent=
+      "Erreur de chargement : "+error.message;
+
+    $("assignButton").disabled=true;
+
+  }
+
+}
+
+init();
+
+</script>
+
+</body>
+</html>
