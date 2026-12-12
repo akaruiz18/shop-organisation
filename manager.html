@@ -58,6 +58,31 @@ footer strong{color:var(--primary)}
  .grid2{grid-template-columns:1fr}
  .tabs button{min-width:100%}
 }
+ /* Liste des vendeurs en grille */
+#sellerList {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+}
+
+#sellerList .item {
+    margin: 0;
+    min-width: 0;
+}
+
+/* Tablette */
+@media (max-width: 900px) {
+    #sellerList {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+/* Smartphone */
+@media (max-width: 550px) {
+    #sellerList {
+        grid-template-columns: 1fr;
+    }
+}
 </style>
 </head>
 <body>
