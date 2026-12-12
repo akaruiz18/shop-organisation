@@ -6,9 +6,9 @@
 <title>Manager | Shop Organisation</title>
 <style>
 :root{
-  --primary:#5325b5;--bg:#f5f3fb;--text:#211447;
-  --muted:#77718a;--border:#e9e4f3;
-  --success:#17824a;--danger:#c43b48
+ --primary:#5325b5;--bg:#f5f3fb;--text:#211447;
+ --muted:#77718a;--border:#e9e4f3;
+ --success:#17824a;--danger:#c43b48
 }
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial,Helvetica,sans-serif;background:var(--bg);color:var(--text)}
@@ -41,6 +41,15 @@ button:disabled{opacity:.5;cursor:not-allowed}
 .days input,.check input{width:auto;margin:0}
 .check{margin:15px 0}
 .grid2{display:grid;grid-template-columns:1fr 1fr;gap:15px}
+.backupEditor{
+ margin-top:14px;
+ padding:16px;
+ background:#f1ecfc;
+ border-radius:12px;
+ border:1px solid #ded3f7;
+}
+.backupEditor label{margin-top:0}
+.backupEditor .actions{margin-bottom:0}
 footer{text-align:center;color:var(--muted);font-size:13px;line-height:1.9;padding:30px}
 footer strong{color:var(--primary)}
 @media(max-width:650px){
@@ -52,22 +61,18 @@ footer strong{color:var(--primary)}
 </style>
 </head>
 <body>
-
 <header>
 <h1>🏪 Shop Organisation</h1>
 <p>Espace Manager</p>
 </header>
-
 <main>
 <div class="actions">
 <button class="secondary" id="exitBtn">← Retour aux vendeurs</button>
 </div>
-
 <section class="card">
 <h2 id="shopTitle">Chargement du shop...</h2>
 <p id="globalMessage" class="message"></p>
 </section>
-
 <section class="card" id="loginPanel">
 <h2>🔐 Accès Manager</h2>
 <p>Introduisez votre PIN pour accéder aux modules.</p>
@@ -78,9 +83,7 @@ footer strong{color:var(--primary)}
 </div>
 <p id="loginMessage" class="message"></p>
 </section>
-
 <div id="workspace" class="hidden">
-
 <div class="tabs">
 <button data-tab="sellers" class="active">👥 Vendeurs</button>
 <button data-tab="tasks" class="secondary">📋 Tâches</button>
@@ -113,16 +116,13 @@ footer strong{color:var(--primary)}
 <input id="taskName" required maxlength="150">
 <label>Description</label>
 <textarea id="taskDescription"></textarea>
-
 <label>Jours de réalisation</label>
 <div class="days" id="days"></div>
-
 <label>Fréquence</label>
 <select id="frequency">
 <option value="daily">Selon les jours sélectionnés</option>
 <option value="weekly">Une fois par semaine</option>
 </select>
-
 <label>Durée d'attribution</label>
 <select id="rotation">
 <option value="7">1 semaine</option>
@@ -136,10 +136,8 @@ footer strong{color:var(--primary)}
 <label>Nombre de jours</label>
 <input id="customDays" type="number" min="1" max="365" value="7">
 </div>
-
 <label class="check"><input type="checkbox" id="carryOver"> Reporter si non effectuée</label>
 <label class="check"><input type="checkbox" id="taskActive" checked> Tâche active</label>
-
 <div class="actions">
 <button type="submit">Enregistrer la tâche</button>
 <button type="button" class="secondary" id="resetTask">Annuler</button>
@@ -153,32 +151,30 @@ footer strong{color:var(--primary)}
 <section id="assignments" class="card module hidden">
 <h2>🔄 Attribution des responsabilités</h2>
 <p class="message">Choisissez une tâche et attribuez-la manuellement ou automatiquement.</p>
-
 <label>Tâche</label>
 <select id="assignTask"></select>
-
 <label>Mode</label>
 <select id="assignMode">
 <option value="automatic">🔄 Automatique</option>
 <option value="manual">✋ Manuel</option>
 </select>
-
 <div id="manualBox" class="hidden">
 <label>Responsable</label>
 <select id="assignSeller"></select>
 <label>Backup</label>
 <select id="assignBackup"></select>
 </div>
-
 <label>Date de début</label>
 <input id="assignDate" type="date">
-
 <div class="actions">
 <button id="assignBtn">Valider l'attribution</button>
 </div>
 <p id="assignMessage" class="message"></p>
-
 <h3>Attributions enregistrées</h3>
+<p class="message">
+Vous pouvez modifier le backup d'une attribution existante
+sans changer le responsable ni les dates.
+</p>
 <div id="assignmentList"></div>
 </section>
 
@@ -191,10 +187,8 @@ footer strong{color:var(--primary)}
 <p id="correctionMessage" class="message"></p>
 <div id="completionList"></div>
 </section>
-
 </div>
 </main>
-
 <footer>
 Designed & Developed by Jordi Meda<br>
 <strong>Shop Organisation | The Power of Sales</strong>
@@ -207,355 +201,504 @@ const shopId=Number(sessionStorage.getItem("so_shop_id"));
 const shopName=sessionStorage.getItem("so_shop_name");
 const $=id=>document.getElementById(id);
 const days=["Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi","Dimanche"];
-
 let pinValue="";
 let sellers=[],tasks=[],assignments=[],completions=[];
 
 function msg(id,text,error=false){
-  $(id).textContent=text;
-  $(id).className="message "+(error?"error":"success");
+ $(id).textContent=text;
+ $(id).className="message "+(error?"error":"success");
 }
 
 async function api(path,options={}){
-  const r=await fetch(BASE+"/rest/v1/"+path,{
-    ...options,
-    headers:{
-      apikey:KEY,
-      "Content-Type":"application/json",
-      ...(options.headers||{})
-    }
-  });
-  const raw=await r.text();
-  let data;
-  try{data=raw?JSON.parse(raw):null}catch{data=raw}
-  if(!r.ok)throw Error(data?.message||"Erreur Supabase "+r.status);
-  return data;
+ const r=await fetch(BASE+"/rest/v1/"+path,{
+ ...options,
+ headers:{
+ apikey:KEY,
+ "Content-Type":"application/json",
+ ...(options.headers||{})
+ }
+ });
+ const raw=await r.text();
+ let data;
+ try{data=raw?JSON.parse(raw):null}catch{data=raw}
+ if(!r.ok)throw Error(data?.message||"Erreur Supabase "+r.status);
+ return data;
 }
 
 const rpc=(name,params)=>api("rpc/"+name,{
-  method:"POST",body:JSON.stringify(params)
+ method:"POST",body:JSON.stringify(params)
 });
 
 function option(select,value,text){
-  const o=document.createElement("option");
-  o.value=value;o.textContent=text;select.append(o);
+ const o=document.createElement("option");
+ o.value=value;o.textContent=text;select.append(o);
 }
 
 function dateToday(){
-  const p=new Intl.DateTimeFormat("en-GB",{
-    timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"
-  }).formatToParts(new Date());
-  const get=t=>p.find(x=>x.type===t).value;
-  return `${get("year")}-${get("month")}-${get("day")}`;
+ const p=new Intl.DateTimeFormat("en-GB",{
+ timeZone:"Europe/Brussels",year:"numeric",month:"2-digit",day:"2-digit"
+ }).formatToParts(new Date());
+ const get=t=>p.find(x=>x.type===t).value;
+ return `${get("year")}-${get("month")}-${get("day")}`;
 }
 
 function formatDate(s){
-  if(!s)return "";
-  const [y,m,d]=s.split("-");
-  return `${d}/${m}/${y}`;
+ if(!s)return "";
+ const [y,m,d]=s.split("-");
+ return `${d}/${m}/${y}`;
 }
 
 function sellerName(id){
-  return sellers.find(s=>s.id===id)?.name||"Non défini";
+ return sellers.find(s=>s.id===id)?.name||"Non défini";
 }
 
 function taskName(id){
-  return tasks.find(t=>t.id===id)?.name||"Tâche inconnue";
+ return tasks.find(t=>t.id===id)?.name||"Tâche inconnue";
 }
 
 function item(container,title,lines,buttonText,callback,danger=false){
-  const box=document.createElement("div");
-  box.className="item";
-  const h=document.createElement("strong");
-  h.textContent=title;
-  box.append(h);
-  lines.forEach(text=>{
-    const p=document.createElement("p");
-    p.textContent=text;
-    box.append(p);
-  });
-  if(buttonText){
-    const b=document.createElement("button");
-    b.textContent=buttonText;
-    if(danger)b.className="danger";
-    b.addEventListener("click",()=>callback(b));
-    box.append(b);
-  }
-  container.append(box);
+ const box=document.createElement("div");
+ box.className="item";
+ const h=document.createElement("strong");
+ h.textContent=title;
+ box.append(h);
+ lines.forEach(text=>{
+ const p=document.createElement("p");
+ p.textContent=text;
+ box.append(p);
+ });
+ if(buttonText){
+ const b=document.createElement("button");
+ b.textContent=buttonText;
+ if(danger)b.className="danger";
+ b.addEventListener("click",()=>callback(b));
+ box.append(b);
+ }
+ container.append(box);
+ return box;
 }
 
 function fill(select,records,placeholder){
-  select.replaceChildren();
-  option(select,"",placeholder);
-  records.forEach(r=>option(select,r.id,r.name));
+ select.replaceChildren();
+ option(select,"",placeholder);
+ records.forEach(r=>option(select,r.id,r.name));
 }
 
 function render(){
-  const sl=$("sellerList"),tl=$("taskList");
-  sl.replaceChildren();tl.replaceChildren();
+ const sl=$("sellerList"),tl=$("taskList");
+ sl.replaceChildren();tl.replaceChildren();
 
-  if(!sellers.length)sl.textContent="Aucun vendeur enregistré.";
-  sellers.forEach(s=>item(sl,s.name,[s.active?"Actif":"Inactif"],"Modifier",()=>{
-    $("sellerId").value=s.id;
-    $("sellerName").value=s.name;
-    $("sellerActive").checked=s.active;
-    $("sellerName").focus();
-  }));
+ if(!sellers.length)sl.textContent="Aucun vendeur enregistré.";
 
-  if(!tasks.length)tl.textContent="Aucune tâche enregistrée.";
-  tasks.forEach(t=>item(tl,t.name,[
-    (t.weekdays||[]).map(n=>days[n-1]).join(", "),
-    `Rotation : ${t.rotation_days} jours`,
-    t.carry_over?"Report activé":"Sans report",
-    t.active?"Active":"Inactive"
-  ],"Modifier",()=>editTask(t)));
+ sellers.forEach(s=>item(sl,s.name,[
+ s.active?"Actif":"Inactif"
+ ],"Modifier",()=>{
+ $("sellerId").value=s.id;
+ $("sellerName").value=s.name;
+ $("sellerActive").checked=s.active;
+ $("sellerName").focus();
+ }));
 
-  fill($("assignTask"),tasks.filter(t=>t.active),"Sélectionnez une tâche");
-  fill($("assignSeller"),sellers.filter(s=>s.active),"Sélectionnez un vendeur");
-  fill($("assignBackup"),sellers.filter(s=>s.active),"Aucun backup");
+ if(!tasks.length)tl.textContent="Aucune tâche enregistrée.";
+
+ tasks.forEach(t=>item(tl,t.name,[
+ (t.weekdays||[]).map(n=>days[n-1]).join(", "),
+ `Rotation : ${t.rotation_days} jours`,
+ t.carry_over?"Report activé":"Sans report",
+ t.active?"Active":"Inactive"
+ ],"Modifier",()=>editTask(t)));
+
+ fill($("assignTask"),tasks.filter(t=>t.active),"Sélectionnez une tâche");
+ fill($("assignSeller"),sellers.filter(s=>s.active),"Sélectionnez un vendeur");
+ fill($("assignBackup"),sellers.filter(s=>s.active),"Aucun backup");
 }
 
 async function loadData(){
-  const [s,t]=await Promise.all([
-    api(`so_sellers?select=*&shop_id=eq.${shopId}&order=name.asc`),
-    api(`so_tasks?select=*&shop_id=eq.${shopId}&order=name.asc`)
-  ]);
-  sellers=s;tasks=t;render();
+ const [s,t]=await Promise.all([
+ api(`so_sellers?select=*&shop_id=eq.${shopId}&order=name.asc`),
+ api(`so_tasks?select=*&shop_id=eq.${shopId}&order=name.asc`)
+ ]);
+ sellers=s;tasks=t;render();
 }
 
 function showTab(name){
-  document.querySelectorAll(".module").forEach(x=>x.classList.add("hidden"));
-  $(name).classList.remove("hidden");
-  document.querySelectorAll("[data-tab]").forEach(b=>{
-    const active=b.dataset.tab===name;
-    b.classList.toggle("active",active);
-    b.classList.toggle("secondary",!active);
-  });
+ document.querySelectorAll(".module").forEach(x=>x.classList.add("hidden"));
+ $(name).classList.remove("hidden");
+ document.querySelectorAll("[data-tab]").forEach(b=>{
+ const active=b.dataset.tab===name;
+ b.classList.toggle("active",active);
+ b.classList.toggle("secondary",!active);
+ });
 }
 
 document.querySelectorAll("[data-tab]").forEach(b=>
-  b.addEventListener("click",async()=>{
-    showTab(b.dataset.tab);
-    if(b.dataset.tab==="assignments")await loadAssignments();
-    if(b.dataset.tab==="corrections")await loadCompletions();
-  })
+ b.addEventListener("click",async()=>{
+ showTab(b.dataset.tab);
+ if(b.dataset.tab==="assignments")await loadAssignments();
+ if(b.dataset.tab==="corrections")await loadCompletions();
+ })
 );
 
 function leaveManager(){
-  pinValue="";
-  sessionStorage.removeItem("so_manager_pin");
-  location.href="organisation.html";
+ pinValue="";
+ sessionStorage.removeItem("so_manager_pin");
+ location.href="organisation.html";
 }
+
 $("exitBtn").addEventListener("click",leaveManager);
 
 $("loginBtn").addEventListener("click",async()=>{
-  const candidate=$("pin").value.trim();
-  if(!candidate)return msg("loginMessage","Introduisez votre PIN.",true);
-  $("loginBtn").disabled=true;
-  try{
-    const valid=await rpc("so_verify_manager_pin",{p_pin:candidate});
-    if(valid!==true)throw Error("PIN incorrect.");
-    pinValue=candidate;
-    $("pin").value="";
-    await loadData();
-    $("loginPanel").classList.add("hidden");
-    $("workspace").classList.remove("hidden");
-    showTab("sellers");
-  }catch(e){
-    pinValue="";
-    msg("loginMessage",e.message,true);
-  }finally{$("loginBtn").disabled=false}
+ const candidate=$("pin").value.trim();
+ if(!candidate)return msg("loginMessage","Introduisez votre PIN.",true);
+ $("loginBtn").disabled=true;
+ try{
+ const valid=await rpc("so_verify_manager_pin",{p_pin:candidate});
+ if(valid!==true)throw Error("PIN incorrect.");
+ pinValue=candidate;
+ $("pin").value="";
+ await loadData();
+ $("loginPanel").classList.add("hidden");
+ $("workspace").classList.remove("hidden");
+ showTab("sellers");
+ }catch(e){
+ pinValue="";
+ msg("loginMessage",e.message,true);
+ }finally{$("loginBtn").disabled=false}
 });
 
 function resetSeller(){
-  $("sellerForm").reset();
-  $("sellerId").value="";
+ $("sellerForm").reset();
+ $("sellerId").value="";
 }
+
 $("resetSeller").addEventListener("click",resetSeller);
 
 $("sellerForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const b=e.submitter;b.disabled=true;
-  try{
-    await rpc("so_manager_seller",{
-      p_pin:pinValue,p_shop_id:shopId,
-      p_name:$("sellerName").value.trim(),
-      p_seller_id:$("sellerId").value?Number($("sellerId").value):null,
-      p_active:$("sellerActive").checked
-    });
-    resetSeller();await loadData();
-    msg("sellerMessage","Vendeur enregistré.");
-  }catch(err){msg("sellerMessage",err.message,true)}
-  finally{b.disabled=false}
+ e.preventDefault();
+ const b=e.submitter;b.disabled=true;
+ try{
+ await rpc("so_manager_seller",{
+ p_pin:pinValue,p_shop_id:shopId,
+ p_name:$("sellerName").value.trim(),
+ p_seller_id:$("sellerId").value?Number($("sellerId").value):null,
+ p_active:$("sellerActive").checked
+ });
+ resetSeller();await loadData();
+ msg("sellerMessage","Vendeur enregistré.");
+ }catch(err){msg("sellerMessage",err.message,true)}
+ finally{b.disabled=false}
 });
 
 days.forEach((name,i)=>{
-  const label=document.createElement("label");
-  const input=document.createElement("input");
-  input.type="checkbox";input.value=i+1;input.checked=true;
-  label.append(input,document.createTextNode(name));
-  $("days").append(label);
+ const label=document.createElement("label");
+ const input=document.createElement("input");
+ input.type="checkbox";input.value=i+1;input.checked=true;
+ label.append(input,document.createTextNode(name));
+ $("days").append(label);
 });
 
 function selectedDays(){
-  return [...$("days").querySelectorAll("input:checked")]
-    .map(x=>Number(x.value));
+ return [...$("days").querySelectorAll("input:checked")]
+ .map(x=>Number(x.value));
 }
+
 function setDays(values){
-  $("days").querySelectorAll("input").forEach(x=>{
-    x.checked=values.includes(Number(x.value));
-  });
+ $("days").querySelectorAll("input").forEach(x=>{
+ x.checked=values.includes(Number(x.value));
+ });
 }
+
 function resetTask(){
-  $("taskForm").reset();$("taskId").value="";
-  setDays([1,2,3,4,5,6,7]);
-  $("customBox").classList.add("hidden");
+ $("taskForm").reset();$("taskId").value="";
+ setDays([1,2,3,4,5,6,7]);
+ $("customBox").classList.add("hidden");
 }
+
 $("resetTask").addEventListener("click",resetTask);
 
 $("rotation").addEventListener("change",()=>{
-  $("customBox").classList.toggle("hidden",$("rotation").value!=="custom");
+ $("customBox").classList.toggle("hidden",$("rotation").value!=="custom");
 });
 
 function editTask(t){
-  showTab("tasks");
-  $("taskId").value=t.id;
-  $("taskName").value=t.name;
-  $("taskDescription").value=t.description||"";
-  $("frequency").value=t.frequency;
-  $("carryOver").checked=t.carry_over;
-  $("taskActive").checked=t.active;
-  setDays(t.weekdays||[]);
-  const standard=[7,14,21,28,30];
-  $("rotation").value=standard.includes(t.rotation_days)
-    ?String(t.rotation_days):"custom";
-  $("customDays").value=t.rotation_days;
-  $("customBox").classList.toggle("hidden",$("rotation").value!=="custom");
-  $("taskName").focus();
+ showTab("tasks");
+ $("taskId").value=t.id;
+ $("taskName").value=t.name;
+ $("taskDescription").value=t.description||"";
+ $("frequency").value=t.frequency;
+ $("carryOver").checked=t.carry_over;
+ $("taskActive").checked=t.active;
+ setDays(t.weekdays||[]);
+ const standard=[7,14,21,28,30];
+ $("rotation").value=standard.includes(t.rotation_days)
+ ?String(t.rotation_days):"custom";
+ $("customDays").value=t.rotation_days;
+ $("customBox").classList.toggle("hidden",$("rotation").value!=="custom");
+ $("taskName").focus();
 }
 
 $("taskForm").addEventListener("submit",async e=>{
-  e.preventDefault();
-  const weekdays=selectedDays();
-  if(!weekdays.length)return msg("taskMessage","Sélectionnez au moins un jour.",true);
-  if($("frequency").value==="weekly"&&weekdays.length!==1)
-    return msg("taskMessage","Une tâche hebdomadaire nécessite un seul jour.",true);
+ e.preventDefault();
+ const weekdays=selectedDays();
+ if(!weekdays.length)return msg("taskMessage","Sélectionnez au moins un jour.",true);
+ if($("frequency").value==="weekly"&&weekdays.length!==1)
+ return msg("taskMessage","Une tâche hebdomadaire nécessite un seul jour.",true);
 
-  const rotation=$("rotation").value==="custom"
-    ?Number($("customDays").value):Number($("rotation").value);
-  if(!Number.isInteger(rotation)||rotation<1||rotation>365)
-    return msg("taskMessage","Durée invalide.",true);
+ const rotation=$("rotation").value==="custom"
+ ?Number($("customDays").value):Number($("rotation").value);
 
-  const b=e.submitter;b.disabled=true;
-  try{
-    await rpc("so_manager_task",{
-      p_pin:pinValue,p_shop_id:shopId,
-      p_name:$("taskName").value.trim(),
-      p_description:$("taskDescription").value.trim(),
-      p_weekdays:weekdays,p_frequency:$("frequency").value,
-      p_carry_over:$("carryOver").checked,
-      p_rotation_days:rotation,
-      p_task_id:$("taskId").value?Number($("taskId").value):null,
-      p_active:$("taskActive").checked
-    });
-    resetTask();await loadData();
-    msg("taskMessage","Tâche enregistrée.");
-  }catch(err){msg("taskMessage",err.message,true)}
-  finally{b.disabled=false}
+ if(!Number.isInteger(rotation)||rotation<1||rotation>365)
+ return msg("taskMessage","Durée invalide.",true);
+
+ const b=e.submitter;b.disabled=true;
+ try{
+ await rpc("so_manager_task",{
+ p_pin:pinValue,p_shop_id:shopId,
+ p_name:$("taskName").value.trim(),
+ p_description:$("taskDescription").value.trim(),
+ p_weekdays:weekdays,p_frequency:$("frequency").value,
+ p_carry_over:$("carryOver").checked,
+ p_rotation_days:rotation,
+ p_task_id:$("taskId").value?Number($("taskId").value):null,
+ p_active:$("taskActive").checked
+ });
+ resetTask();await loadData();
+ msg("taskMessage","Tâche enregistrée.");
+ }catch(err){msg("taskMessage",err.message,true)}
+ finally{b.disabled=false}
 });
 
 $("assignMode").addEventListener("change",()=>{
-  $("manualBox").classList.toggle("hidden",$("assignMode").value!=="manual");
+ $("manualBox").classList.toggle("hidden",$("assignMode").value!=="manual");
 });
 
+/* NOUVEAU : modification du backup d'une attribution */
+
+function openBackupEditor(box,assignment){
+ const existing=box.querySelector(".backupEditor");
+ if(existing){
+ existing.remove();
+ return;
+ }
+
+ // Un seul éditeur ouvert à la fois
+ document.querySelectorAll(".backupEditor").forEach(x=>x.remove());
+
+ const panel=document.createElement("div");
+ panel.className="backupEditor";
+
+ const label=document.createElement("label");
+ label.textContent="Choisir le nouveau backup";
+
+ const select=document.createElement("select");
+ option(select,"","Aucun backup");
+
+ sellers.filter(s=>
+ s.active && s.id!==assignment.seller_id
+ ).forEach(s=>{
+ option(select,s.id,s.name);
+ });
+
+ select.value=assignment.backup_id
+ ?String(assignment.backup_id):"";
+
+ // Un ancien backup inactif peut être remplacé
+ if(assignment.backup_id && select.value===""){
+ option(select,assignment.backup_id,
+ sellerName(assignment.backup_id)+" (inactif)");
+ select.value=String(assignment.backup_id);
+ }
+
+ const actions=document.createElement("div");
+ actions.className="actions";
+
+ const save=document.createElement("button");
+ save.type="button";
+ save.textContent="✅ Enregistrer le backup";
+
+ const cancel=document.createElement("button");
+ cancel.type="button";
+ cancel.className="secondary";
+ cancel.textContent="Annuler";
+
+ const feedback=document.createElement("p");
+ feedback.className="message";
+ feedback.setAttribute("aria-live","polite");
+
+ cancel.addEventListener("click",()=>panel.remove());
+
+ save.addEventListener("click",async()=>{
+ const backupId=select.value?Number(select.value):null;
+
+ if(backupId===assignment.seller_id){
+ feedback.textContent="Le responsable ne peut pas être son backup.";
+ feedback.className="message error";
+ return;
+ }
+
+ save.disabled=true;
+ cancel.disabled=true;
+
+ try{
+ await rpc("so_update_assignment_backup",{
+ p_pin:pinValue,
+ p_assignment_id:assignment.id,
+ p_backup_id:backupId
+ });
+
+ await loadAssignments();
+ msg("assignMessage","Backup modifié avec succès.");
+
+ }catch(e){
+ feedback.textContent=e.message;
+ feedback.className="message error";
+ save.disabled=false;
+ cancel.disabled=false;
+ }
+ });
+
+ actions.append(save,cancel);
+ panel.append(label,select,actions,feedback);
+ box.append(panel);
+}
+
 async function loadAssignments(){
-  const list=$("assignmentList");
-  try{
-    const data=await api(
-      "so_assignments?select=id,task_id,seller_id,backup_id,start_date,end_date,assignment_mode,"+
-      "so_tasks!inner(shop_id)"+
-      `&so_tasks.shop_id=eq.${shopId}&order=start_date.desc&limit=100`
-    );
-    list.replaceChildren();
-    if(!data.length)list.textContent="Aucune attribution enregistrée.";
-    data.forEach(a=>item(list,taskName(a.task_id),[
-      "Responsable : "+sellerName(a.seller_id),
-      "Backup : "+(a.backup_id?sellerName(a.backup_id):"Aucun"),
-      `Du ${formatDate(a.start_date)} au ${formatDate(a.end_date)}`,
-      a.assignment_mode==="automatic"?"Automatique":"Manuelle"
-    ]));
-  }catch(e){msg("assignMessage",e.message,true)}
+ const list=$("assignmentList");
+ try{
+ const data=await api(
+ "so_assignments?select=id,task_id,seller_id,backup_id,start_date,end_date,assignment_mode,"+
+ "so_tasks!inner(shop_id)"+
+ `&so_tasks.shop_id=eq.${shopId}&order=start_date.desc&limit=100`
+ );
+
+ list.replaceChildren();
+
+ if(!data.length){
+ list.textContent="Aucune attribution enregistrée.";
+ return;
+ }
+
+ data.forEach(a=>{
+ const box=item(list,taskName(a.task_id),[
+ "Responsable : "+sellerName(a.seller_id),
+ "Backup : "+(a.backup_id?sellerName(a.backup_id):"Aucun"),
+ `Du ${formatDate(a.start_date)} au ${formatDate(a.end_date)}`,
+ a.assignment_mode==="automatic"?"Automatique":"Manuelle"
+ ]);
+
+ const editButton=document.createElement("button");
+ editButton.type="button";
+ editButton.className="secondary";
+ editButton.textContent="✏️ Modifier le backup";
+
+ editButton.addEventListener("click",()=>{
+ openBackupEditor(box,a);
+ });
+
+ box.append(editButton);
+ });
+
+ }catch(e){
+ msg("assignMessage",e.message,true);
+ }
 }
 
 $("assignBtn").addEventListener("click",async()=>{
-  const taskId=Number($("assignTask").value);
-  const date=$("assignDate").value;
-  if(!taskId||!date)return msg("assignMessage","Sélectionnez une tâche et une date.",true);
-  const b=$("assignBtn");b.disabled=true;
-  try{
-    if($("assignMode").value==="automatic"){
-      await rpc("so_assign_auto",{
-        p_pin:pinValue,p_task_id:taskId,p_start_date:date
-      });
-    }else{
-      const seller=Number($("assignSeller").value);
-      const backup=$("assignBackup").value?Number($("assignBackup").value):null;
-      if(!seller)throw Error("Sélectionnez un responsable.");
-      if(seller===backup)throw Error("Le backup doit être différent.");
-      await rpc("so_assign_manual",{
-        p_pin:pinValue,p_task_id:taskId,
-        p_seller_id:seller,p_backup_id:backup,p_start_date:date
-      });
-    }
-    msg("assignMessage","Attribution enregistrée.");
-    await loadAssignments();
-  }catch(e){msg("assignMessage",e.message,true)}
-  finally{b.disabled=false}
+ const taskId=Number($("assignTask").value);
+ const date=$("assignDate").value;
+
+ if(!taskId||!date)
+ return msg("assignMessage","Sélectionnez une tâche et une date.",true);
+
+ const b=$("assignBtn");b.disabled=true;
+
+ try{
+ if($("assignMode").value==="automatic"){
+ await rpc("so_assign_auto",{
+ p_pin:pinValue,p_task_id:taskId,p_start_date:date
+ });
+ }else{
+ const seller=Number($("assignSeller").value);
+ const backup=$("assignBackup").value
+ ?Number($("assignBackup").value):null;
+
+ if(!seller)throw Error("Sélectionnez un responsable.");
+ if(seller===backup)throw Error("Le backup doit être différent.");
+
+ await rpc("so_assign_manual",{
+ p_pin:pinValue,p_task_id:taskId,
+ p_seller_id:seller,p_backup_id:backup,p_start_date:date
+ });
+ }
+
+ msg("assignMessage","Attribution enregistrée.");
+ await loadAssignments();
+
+ }catch(e){
+ msg("assignMessage",e.message,true);
+ }finally{b.disabled=false}
 });
 
 async function loadCompletions(){
-  const list=$("completionList");
-  msg("correctionMessage","Chargement...");
-  try{
-    const data=await api(
-      "so_completions?select=id,task_id,completed_by,scheduled_date,completed_at,"+
-      "so_tasks!inner(shop_id)"+
-      `&so_tasks.shop_id=eq.${shopId}&order=completed_at.desc&limit=50`
-    );
-    list.replaceChildren();
-    if(!data.length)list.textContent="Aucune validation enregistrée.";
-    data.forEach(c=>item(list,taskName(c.task_id),[
-      "Date prévue : "+formatDate(c.scheduled_date),
-      "Réalisée par : "+sellerName(c.completed_by),
-      "Validée le : "+new Date(c.completed_at).toLocaleString("fr-BE")
-    ],"🗑️ Annuler la validation",async b=>{
-      if(!confirm(`Annuler la validation de ${taskName(c.task_id)} du ${formatDate(c.scheduled_date)} ?`))return;
-      b.disabled=true;
-      try{
-        await rpc("so_cancel_completion",{
-          p_pin:pinValue,p_completion_id:c.id,p_shop_id:shopId
-        });
-        await loadCompletions();
-        msg("correctionMessage","Validation annulée.");
-      }catch(e){
-        msg("correctionMessage",e.message,true);
-        b.disabled=false;
-      }
-    },true));
-    if(data.length)msg("correctionMessage","Validations actualisées.");
-  }catch(e){msg("correctionMessage",e.message,true)}
+ const list=$("completionList");
+ msg("correctionMessage","Chargement...");
+
+ try{
+ const data=await api(
+ "so_completions?select=id,task_id,completed_by,scheduled_date,completed_at,"+
+ "so_tasks!inner(shop_id)"+
+ `&so_tasks.shop_id=eq.${shopId}&order=completed_at.desc&limit=50`
+ );
+
+ list.replaceChildren();
+
+ if(!data.length){
+ list.textContent="Aucune validation enregistrée.";
+ msg("correctionMessage","Aucune validation à corriger.");
+ return;
+ }
+
+ data.forEach(c=>item(list,taskName(c.task_id),[
+ "Date prévue : "+formatDate(c.scheduled_date),
+ "Réalisée par : "+sellerName(c.completed_by),
+ "Validée le : "+new Date(c.completed_at).toLocaleString("fr-BE")
+ ],"🗑️ Annuler la validation",async b=>{
+ if(!confirm(`Annuler la validation de ${taskName(c.task_id)} du ${formatDate(c.scheduled_date)} ?`))return;
+
+ b.disabled=true;
+
+ try{
+ await rpc("so_cancel_completion",{
+ p_pin:pinValue,p_completion_id:c.id,p_shop_id:shopId
+ });
+ await loadCompletions();
+ msg("correctionMessage","Validation annulée.");
+ }catch(e){
+ msg("correctionMessage",e.message,true);
+ b.disabled=false;
+ }
+ },true));
+
+ msg("correctionMessage","Validations actualisées.");
+
+ }catch(e){
+ msg("correctionMessage",e.message,true);
+ }
 }
+
 $("refreshCorrections").addEventListener("click",loadCompletions);
 
 function init(){
-  $("assignDate").value=dateToday();
-  if(!Number.isInteger(shopId)||shopId<=0){
-    $("shopTitle").textContent="Aucun shop sélectionné";
-    msg("globalMessage","Retournez à l'accueil et sélectionnez votre shop.",true);
-    $("loginPanel").classList.add("hidden");
-    return;
-  }
-  $("shopTitle").textContent="🏬 "+(shopName||"Shop sélectionné");
+ $("assignDate").value=dateToday();
+
+ if(!Number.isInteger(shopId)||shopId<=0){
+ $("shopTitle").textContent="Aucun shop sélectionné";
+ msg("globalMessage","Retournez à l'accueil et sélectionnez votre shop.",true);
+ $("loginPanel").classList.add("hidden");
+ return;
+ }
+
+ $("shopTitle").textContent="🏬 "+(shopName||"Shop sélectionné");
 }
 
 window.addEventListener("pagehide",()=>{pinValue=""});
