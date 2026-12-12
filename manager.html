@@ -1,0 +1,737 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Manager | Shop Organisation</title>
+
+<style>
+:root {
+  --primary:#5325b5;
+  --primary-light:#7645e8;
+  --background:#f5f3fb;
+  --text:#211447;
+  --muted:#77718a;
+  --border:#e9e4f3;
+  --success:#17824a;
+  --danger:#c43b48;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(110deg,#432096,#6739cc);
+  color:white;
+  text-align:center;
+  padding:38px 20px;
+}
+
+header h1 {
+  margin:0;
+  font-size:30px;
+}
+
+header p {
+  margin:10px 0 0;
+  opacity:.9;
+}
+
+.container {
+  max-width:1050px;
+  margin:30px auto;
+  padding:0 18px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:22px;
+  box-shadow:0 8px 22px rgba(50,25,100,.05);
+}
+
+h2 {
+  margin-top:0;
+  color:var(--primary);
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  margin:16px 0 7px;
+}
+
+input,select,textarea {
+  width:100%;
+  padding:12px;
+  border:1px solid #d9d4e5;
+  border-radius:10px;
+  font:inherit;
+}
+
+textarea {
+  min-height:75px;
+  resize:vertical;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:hover { background:#421b97; }
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:#ece5fc;
+  color:var(--primary);
+}
+
+.secondary:hover { background:#ddd0fb; }
+
+.danger {
+  background:var(--danger);
+}
+
+.row {
+  display:flex;
+  gap:12px;
+  align-items:center;
+  flex-wrap:wrap;
+}
+
+.row > * { flex:1; }
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-top:20px;
+}
+
+.item {
+  border:1px solid var(--border);
+  padding:15px;
+  border-radius:12px;
+  margin-top:10px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:15px;
+}
+
+.item small {
+  display:block;
+  color:var(--muted);
+  margin-top:5px;
+  line-height:1.5;
+}
+
+.days {
+  display:flex;
+  gap:9px;
+  flex-wrap:wrap;
+  margin-top:12px;
+}
+
+.day {
+  display:flex;
+  align-items:center;
+  gap:5px;
+  background:#f5f1ff;
+  padding:9px;
+  border-radius:9px;
+}
+
+.day input {
+  width:auto;
+  margin:0;
+}
+
+.checkbox {
+  display:flex;
+  align-items:center;
+  gap:10px;
+  margin-top:18px;
+}
+
+.checkbox input { width:auto; }
+
+.hidden { display:none!important; }
+
+.message {
+  margin-top:15px;
+  font-size:14px;
+  color:var(--muted);
+}
+
+.error { color:var(--danger); }
+.success { color:var(--success); }
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+  padding:30px 15px;
+}
+
+footer strong { color:var(--primary); }
+
+@media(max-width:650px) {
+  header h1 { font-size:24px; }
+  .card { padding:18px; }
+  .row { flex-direction:column;align-items:stretch; }
+  .item { align-items:flex-start;flex-direction:column; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏪 Shop Organisation</h1>
+  <p>Espace Manager</p>
+</header>
+
+<main class="container">
+
+  <button class="secondary" onclick="location.href='index.html'">
+    ← Retour aux shops
+  </button>
+
+  <section class="card" style="margin-top:20px">
+    <h2 id="shopTitle">Chargement du shop...</h2>
+    <p id="shopStatus" class="message"></p>
+  </section>
+
+  <section id="pinSection" class="card">
+    <h2>🔐 Accès Manager</h2>
+    <p>Introduisez votre code PIN Manager.</p>
+
+    <label for="pinInput">Code PIN</label>
+    <input
+      id="pinInput"
+      type="password"
+      inputmode="numeric"
+      autocomplete="off"
+      maxlength="12"
+      placeholder="Code PIN">
+
+    <div class="actions">
+      <button id="loginButton" onclick="login()">
+        Accéder à la gestion
+      </button>
+    </div>
+
+    <p id="pinMessage" class="message"></p>
+  </section>
+
+  <div id="managerContent" class="hidden">
+
+    <section class="card">
+      <div class="row">
+        <h2>👥 Gestion des vendeurs</h2>
+        <button class="secondary" onclick="logout()">
+          Verrouiller
+        </button>
+      </div>
+
+      <form id="sellerForm">
+        <input type="hidden" id="sellerId">
+
+        <label for="sellerName">Nom du vendeur</label>
+        <input id="sellerName" required maxlength="100"
+          placeholder="Exemple : Valentin">
+
+        <label class="checkbox">
+          <input id="sellerActive" type="checkbox" checked>
+          Vendeur actif
+        </label>
+
+        <div class="actions">
+          <button type="submit" id="saveSeller">
+            Enregistrer le vendeur
+          </button>
+          <button type="button" class="secondary"
+            onclick="resetSellerForm()">
+            Annuler
+          </button>
+        </div>
+      </form>
+
+      <p id="sellerMessage" class="message"></p>
+
+      <h3>Liste des vendeurs</h3>
+      <div id="sellerList"></div>
+    </section>
+
+    <section class="card">
+      <h2>📋 Gestion des tâches administratives</h2>
+
+      <form id="taskForm">
+        <input type="hidden" id="taskId">
+
+        <label for="taskName">Nom de la tâche</label>
+        <input id="taskName" required maxlength="150"
+          placeholder="Exemple : Gestion du chocolat">
+
+        <label for="taskDescription">Description (facultative)</label>
+        <textarea id="taskDescription"
+          placeholder="Instructions particulières..."></textarea>
+
+        <label>Jours de réalisation</label>
+        <div class="days" id="daysContainer"></div>
+
+        <label for="frequency">Fréquence</label>
+        <select id="frequency">
+          <option value="daily">Selon les jours sélectionnés</option>
+          <option value="weekly">Une fois par semaine</option>
+        </select>
+
+        <p class="message">
+          Pour une tâche hebdomadaire, sélectionnez un seul jour.
+          Pour plusieurs jours par semaine, utilisez
+          « Selon les jours sélectionnés ».
+        </p>
+
+        <label for="rotationDays">
+          Durée d'attribution
+        </label>
+
+        <select id="rotationDays">
+          <option value="7">1 semaine</option>
+          <option value="14">2 semaines</option>
+          <option value="21">3 semaines</option>
+          <option value="28">4 semaines</option>
+          <option value="30">30 jours</option>
+          <option value="custom">Personnalisée</option>
+        </select>
+
+        <div id="customDuration" class="hidden">
+          <label for="customDays">Nombre de jours</label>
+          <input id="customDays" type="number" min="1" max="365"
+            value="7">
+        </div>
+
+        <label class="checkbox">
+          <input id="carryOver" type="checkbox">
+          Reporter automatiquement si non effectuée
+        </label>
+
+        <label class="checkbox">
+          <input id="taskActive" type="checkbox" checked>
+          Tâche active
+        </label>
+
+        <div class="actions">
+          <button type="submit" id="saveTask">
+            Enregistrer la tâche
+          </button>
+
+          <button type="button" class="secondary"
+            onclick="resetTaskForm()">
+            Annuler
+          </button>
+        </div>
+      </form>
+
+      <p id="taskMessage" class="message"></p>
+
+      <h3>Tâches enregistrées</h3>
+      <div id="taskList"></div>
+    </section>
+
+  </div>
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+const URL_SUPABASE =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const KEY_SUPABASE =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const shopId = Number(sessionStorage.getItem("so_shop_id"));
+const shopName = sessionStorage.getItem("so_shop_name");
+
+let managerPin = "";
+let sellers = [];
+let tasks = [];
+
+const $ = id => document.getElementById(id);
+
+const dayNames = [
+  "Lundi","Mardi","Mercredi","Jeudi",
+  "Vendredi","Samedi","Dimanche"
+];
+
+function message(id,text,error=false) {
+  $(id).textContent = text;
+  $(id).className = "message " + (error ? "error" : "success");
+}
+
+async function api(path,options={}) {
+  const response = await fetch(
+    URL_SUPABASE + "/rest/v1/" + path,
+    {
+      ...options,
+      headers:{
+        apikey:KEY_SUPABASE,
+        "Content-Type":"application/json",
+        ...(options.headers || {})
+      }
+    }
+  );
+
+  const raw = await response.text();
+  let data = null;
+
+  try {
+    data = raw ? JSON.parse(raw) : null;
+  } catch {
+    data = raw;
+  }
+
+  if(!response.ok) {
+    throw new Error(
+      data?.message || data?.error || "Erreur Supabase " + response.status
+    );
+  }
+
+  return data;
+}
+
+async function rpc(name,params) {
+  return api("rpc/" + name,{
+    method:"POST",
+    body:JSON.stringify(params)
+  });
+}
+
+function buildDays() {
+  dayNames.forEach((name,index)=>{
+    const label=document.createElement("label");
+    label.className="day";
+
+    const input=document.createElement("input");
+    input.type="checkbox";
+    input.value=index+1;
+    input.checked=true;
+
+    label.append(input,document.createTextNode(name));
+    $("daysContainer").appendChild(label);
+  });
+}
+
+function selectedDays() {
+  return [...$("daysContainer").querySelectorAll("input:checked")]
+    .map(input=>Number(input.value));
+}
+
+function setDays(days) {
+  $("daysContainer").querySelectorAll("input").forEach(input=>{
+    input.checked=days.includes(Number(input.value));
+  });
+}
+
+function resetSellerForm() {
+  $("sellerForm").reset();
+  $("sellerId").value="";
+}
+
+function resetTaskForm() {
+  $("taskForm").reset();
+  $("taskId").value="";
+  setDays([1,2,3,4,5,6,7]);
+  $("customDuration").classList.add("hidden");
+}
+
+function logout() {
+  managerPin="";
+  $("pinInput").value="";
+  $("managerContent").classList.add("hidden");
+  $("pinSection").classList.remove("hidden");
+  resetSellerForm();
+  resetTaskForm();
+}
+
+async function login() {
+  const pin=$("pinInput").value.trim();
+
+  if(!pin) {
+    message("pinMessage","Introduisez votre PIN.",true);
+    return;
+  }
+
+  $("loginButton").disabled=true;
+
+  try {
+    // La lecture des données ne prouve pas que le PIN est correct.
+    // Cette version vérifie le PIN lors de la première modification.
+    // L'accès à l'interface reste donc une étape provisoire.
+    managerPin=pin;
+
+    await loadData();
+
+    $("pinSection").classList.add("hidden");
+    $("managerContent").classList.remove("hidden");
+    $("pinInput").value="";
+    message("pinMessage","");
+
+  } catch(error) {
+    managerPin="";
+    message("pinMessage",error.message,true);
+  } finally {
+    $("loginButton").disabled=false;
+  }
+}
+
+async function loadData() {
+  const [sellerData,taskData]=await Promise.all([
+    api(`so_sellers?select=*&shop_id=eq.${shopId}&order=name.asc`),
+    api(`so_tasks?select=*&shop_id=eq.${shopId}&order=name.asc`)
+  ]);
+
+  sellers=sellerData;
+  tasks=taskData;
+
+  renderSellers();
+  renderTasks();
+}
+
+function renderSellers() {
+  const list=$("sellerList");
+  list.replaceChildren();
+
+  if(!sellers.length) {
+    list.textContent="Aucun vendeur enregistré.";
+    return;
+  }
+
+  sellers.forEach(seller=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    const info=document.createElement("div");
+    const name=document.createElement("strong");
+    name.textContent=seller.name;
+
+    const status=document.createElement("small");
+    status.textContent=seller.active ? "Actif" : "Inactif";
+
+    info.append(name,status);
+
+    const button=document.createElement("button");
+    button.className="secondary";
+    button.textContent="Modifier";
+    button.onclick=()=>editSeller(seller);
+
+    item.append(info,button);
+    list.appendChild(item);
+  });
+}
+
+function editSeller(seller) {
+  $("sellerId").value=seller.id;
+  $("sellerName").value=seller.name;
+  $("sellerActive").checked=seller.active;
+  $("sellerName").focus();
+}
+
+$("sellerForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const button=$("saveSeller");
+  button.disabled=true;
+
+  try {
+    await rpc("so_manager_seller",{
+      p_pin:managerPin,
+      p_shop_id:shopId,
+      p_name:$("sellerName").value.trim(),
+      p_seller_id:$("sellerId").value
+        ? Number($("sellerId").value) : null,
+      p_active:$("sellerActive").checked
+    });
+
+    resetSellerForm();
+    await loadData();
+    message("sellerMessage","Vendeur enregistré avec succès.");
+
+  } catch(error) {
+    message("sellerMessage",error.message,true);
+  } finally {
+    button.disabled=false;
+  }
+});
+
+function renderTasks() {
+  const list=$("taskList");
+  list.replaceChildren();
+
+  if(!tasks.length) {
+    list.textContent="Aucune tâche enregistrée.";
+    return;
+  }
+
+  tasks.forEach(task=>{
+    const item=document.createElement("div");
+    item.className="item";
+
+    const info=document.createElement("div");
+    const title=document.createElement("strong");
+    title.textContent=task.name;
+
+    const details=document.createElement("small");
+    const days=(task.weekdays||[])
+      .map(n=>dayNames[n-1])
+      .filter(Boolean)
+      .join(", ");
+
+    details.textContent=
+      `${task.active ? "Active" : "Inactive"} · `+
+      `${days} · Rotation : ${task.rotation_days} jours · `+
+      `${task.carry_over ? "Report activé" : "Sans report"}`;
+
+    info.append(title,details);
+
+    const button=document.createElement("button");
+    button.className="secondary";
+    button.textContent="Modifier";
+    button.onclick=()=>editTask(task);
+
+    item.append(info,button);
+    list.appendChild(item);
+  });
+}
+
+function editTask(task) {
+  $("taskId").value=task.id;
+  $("taskName").value=task.name;
+  $("taskDescription").value=task.description||"";
+  $("frequency").value=task.frequency;
+  $("carryOver").checked=task.carry_over;
+  $("taskActive").checked=task.active;
+
+  setDays(task.weekdays||[]);
+
+  const standard=[7,14,21,28,30];
+
+  if(standard.includes(task.rotation_days)) {
+    $("rotationDays").value=String(task.rotation_days);
+    $("customDuration").classList.add("hidden");
+  } else {
+    $("rotationDays").value="custom";
+    $("customDays").value=task.rotation_days;
+    $("customDuration").classList.remove("hidden");
+  }
+
+  $("taskName").focus();
+}
+
+$("rotationDays").addEventListener("change",()=>{
+  $("customDuration").classList.toggle(
+    "hidden",
+    $("rotationDays").value!=="custom"
+  );
+});
+
+$("taskForm").addEventListener("submit",async event=>{
+  event.preventDefault();
+
+  const days=selectedDays();
+  const frequency=$("frequency").value;
+
+  if(!days.length) {
+    message("taskMessage","Sélectionnez au moins un jour.",true);
+    return;
+  }
+
+  if(frequency==="weekly" && days.length!==1) {
+    message(
+      "taskMessage",
+      "Pour une tâche hebdomadaire, sélectionnez un seul jour.",
+      true
+    );
+    return;
+  }
+
+  const rotation=$("rotationDays").value==="custom"
+    ? Number($("customDays").value)
+    : Number($("rotationDays").value);
+
+  if(!Number.isInteger(rotation)||rotation<1||rotation>365) {
+    message("taskMessage","Durée invalide (1 à 365 jours).",true);
+    return;
+  }
+
+  const button=$("saveTask");
+  button.disabled=true;
+
+  try {
+    await rpc("so_manager_task",{
+      p_pin:managerPin,
+      p_shop_id:shopId,
+      p_name:$("taskName").value.trim(),
+      p_description:$("taskDescription").value.trim(),
+      p_weekdays:days,
+      p_frequency:frequency,
+      p_carry_over:$("carryOver").checked,
+      p_rotation_days:rotation,
+      p_task_id:$("taskId").value
+        ? Number($("taskId").value) : null,
+      p_active:$("taskActive").checked
+    });
+
+    resetTaskForm();
+    await loadData();
+    message("taskMessage","Tâche enregistrée avec succès.");
+
+  } catch(error) {
+    message("taskMessage",error.message,true);
+  } finally {
+    button.disabled=false;
+  }
+});
+
+async function init() {
+  buildDays();
+
+  if(!Number.isInteger(shopId)||shopId<=0) {
+    $("shopTitle").textContent="Aucun shop sélectionné";
+    $("shopStatus").textContent=
+      "Retournez à l'accueil et sélectionnez un shop.";
+    $("pinSection").classList.add("hidden");
+    return;
+  }
+
+  $("shopTitle").textContent=shopName||"Shop sélectionné";
+}
+
+init();
+</script>
+</body>
+</html>
