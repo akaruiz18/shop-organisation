@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Shop Organisation | The Power of Sales</title>
+
+<style>
+:root {
+  --primary: #5325b5;
+  --primary-light: #7645e8;
+  --background: #f5f3fb;
+  --text: #211447;
+  --muted: #77718a;
+  --border: #e9e4f3;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background: var(--background);
+  color: var(--text);
+  min-height: 100vh;
+}
+
+header {
+  background: linear-gradient(110deg, #432096, #6739cc);
+  color: white;
+  text-align: center;
+  padding: 55px 20px;
+}
+
+header h1 {
+  font-size: 38px;
+  margin: 0;
+  font-weight: 800;
+  letter-spacing: 1px;
+}
+
+header p {
+  margin-top: 14px;
+  font-size: 16px;
+  opacity: 0.95;
+}
+
+.container {
+  max-width: 1160px;
+  margin: 0 auto;
+  padding: 38px 20px 60px;
+}
+
+.section-title {
+  text-align: center;
+  font-size: 26px;
+  margin: 0 0 14px;
+}
+
+.section-description {
+  text-align: center;
+  color: var(--muted);
+  font-size: 17px;
+  margin-bottom: 32px;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 20px;
+}
+
+.card {
+  background: white;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  min-height: 185px;
+  padding: 28px 15px;
+  text-align: center;
+  cursor: pointer;
+  box-shadow: 0 8px 22px rgba(50, 25, 100, 0.06);
+  transition: transform 0.2s, box-shadow 0.2s;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-family: inherit;
+  color: inherit;
+  width: 100%;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 14px 28px rgba(50, 25, 100, 0.13);
+}
+
+.card:focus-visible,
+.back-button:focus-visible {
+  outline: 3px solid #a782ff;
+  outline-offset: 3px;
+}
+
+.card-icon {
+  font-size: 37px;
+  margin-bottom: 20px;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: bold;
+  color: #351184;
+  line-height: 1.4;
+}
+
+.card-arrow {
+  font-size: 28px;
+  color: #9565ff;
+  margin-top: 18px;
+}
+
+.back-button {
+  border: none;
+  background: white;
+  color: var(--primary);
+  border-radius: 10px;
+  padding: 12px 20px;
+  font-size: 15px;
+  font-weight: bold;
+  cursor: pointer;
+  margin-bottom: 30px;
+  box-shadow: 0 3px 12px rgba(0,0,0,0.05);
+}
+
+.back-button:hover {
+  background: #ebe3ff;
+}
+
+.hidden {
+  display: none !important;
+}
+
+.message {
+  text-align: center;
+  color: var(--muted);
+  padding: 20px;
+}
+
+.shop-panel {
+  max-width: 650px;
+  margin: 0 auto;
+  padding: 35px;
+  background: white;
+  border-radius: 20px;
+  text-align: center;
+  box-shadow: 0 8px 22px rgba(50,25,100,0.06);
+}
+
+.shop-panel h2 {
+  color: var(--primary);
+}
+
+footer {
+  text-align: center;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1.9;
+  padding: 25px 15px 35px;
+}
+
+footer strong {
+  color: var(--primary);
+}
+
+@media (max-width: 900px) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 650px) {
+  header {
+    padding: 40px 15px;
+  }
+
+  header h1 {
+    font-size: 27px;
+  }
+
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 13px;
+  }
+
+  .card {
+    min-height: 155px;
+    padding: 20px 10px;
+  }
+
+  .card-title {
+    font-size: 15px;
+  }
+
+  .card-icon {
+    font-size: 30px;
+  }
+
+  .container {
+    padding: 28px 15px;
+  }
+}
+
+@media (max-width: 360px) {
+  .grid {
+    grid-template-columns: 1fr;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏪 SHOP ORGANISATION 🏪</h1>
+  <p>Une organisation simple, efficace et équitable</p>
+</header>
+
+<main class="container">
+
+  <!-- DISTRICTS -->
+
+  <section id="districtPage">
+
+    <h2 class="section-title">Sélectionnez votre district</h2>
+
+    <p class="section-description">
+      Accédez à l'organisation de votre shop.
+    </p>
+
+    <div class="grid" id="districtGrid"></div>
+
+    <p class="message" id="districtMessage">
+      Chargement des districts...
+    </p>
+
+  </section>
+
+  <!-- SHOPS -->
+
+  <section id="shopPage" class="hidden">
+
+    <button class="back-button" id="backDistricts">
+      ← Retour aux districts
+    </button>
+
+    <h2 class="section-title" id="districtTitle"></h2>
+
+    <p class="section-description">
+      Sélectionnez votre shop pour consulter son organisation.
+    </p>
+
+    <div class="grid" id="shopGrid"></div>
+
+    <p class="message" id="shopMessage"></p>
+
+  </section>
+
+  <!-- ORGANISATION DU SHOP -->
+
+  <section id="organisationPage" class="hidden">
+
+    <button class="back-button" id="backShops">
+      ← Retour aux shops
+    </button>
+
+    <div class="shop-panel">
+
+      <div style="font-size:48px">🏬</div>
+
+      <h2 id="selectedShopTitle"></h2>
+
+      <p>
+        Bienvenue dans votre espace Shop Organisation.
+      </p>
+
+      <p style="color:#77718a;line-height:1.6">
+        Votre shop est correctement sélectionné.
+        L'affichage des responsabilités et des tâches
+        administratives sera ajouté lors de la prochaine étape.
+      </p>
+
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const districtPage =
+  document.getElementById("districtPage");
+
+const shopPage =
+  document.getElementById("shopPage");
+
+const organisationPage =
+  document.getElementById("organisationPage");
+
+const districtGrid =
+  document.getElementById("districtGrid");
+
+const shopGrid =
+  document.getElementById("shopGrid");
+
+const districtMessage =
+  document.getElementById("districtMessage");
+
+const shopMessage =
+  document.getElementById("shopMessage");
+
+const districtTitle =
+  document.getElementById("districtTitle");
+
+const selectedShopTitle =
+  document.getElementById("selectedShopTitle");
+
+let selectedDistrict = null;
+
+async function supabaseGet(table, query = "") {
+
+  const response = await fetch(
+    `${SUPABASE_URL}/rest/v1/${table}?${query}`,
+    {
+      headers: {
+        "apikey": SUPABASE_KEY
+      }
+    }
+  );
+
+  if (!response.ok) {
+    throw new Error("Erreur Supabase : " + response.status);
+  }
+
+  return response.json();
+}
+
+function showPage(page) {
+
+  districtPage.classList.add("hidden");
+  shopPage.classList.add("hidden");
+  organisationPage.classList.add("hidden");
+
+  page.classList.remove("hidden");
+
+  window.scrollTo({
+    top: 0,
+    behavior: "smooth"
+  });
+}
+
+function createCard(icon, title, callback) {
+
+  const card = document.createElement("button");
+
+  card.type = "button";
+  card.className = "card";
+
+  const iconElement = document.createElement("div");
+  iconElement.className = "card-icon";
+  iconElement.textContent = icon;
+
+  const titleElement = document.createElement("div");
+  titleElement.className = "card-title";
+  titleElement.textContent = title;
+
+  const arrowElement = document.createElement("div");
+  arrowElement.className = "card-arrow";
+  arrowElement.textContent = "→";
+
+  card.appendChild(iconElement);
+  card.appendChild(titleElement);
+  card.appendChild(arrowElement);
+
+  card.addEventListener("click", callback);
+
+  return card;
+}
+
+async function loadDistricts() {
+
+  districtGrid.innerHTML = "";
+  districtMessage.textContent = "Chargement des districts...";
+
+  try {
+
+    const districts = await supabaseGet(
+      "so_districts",
+      "select=id,name&order=name.asc"
+    );
+
+    districtMessage.textContent = districts.length
+      ? ""
+      : "Aucun district disponible.";
+
+    districts.forEach(district => {
+
+      const card = createCard(
+        "🏪",
+        district.name,
+        () => openDistrict(district)
+      );
+
+      districtGrid.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    districtMessage.textContent =
+      "Impossible de charger les districts.";
+
+  }
+}
+
+async function openDistrict(district) {
+
+  selectedDistrict = district;
+
+  districtTitle.textContent = district.name;
+
+  showPage(shopPage);
+
+  shopGrid.innerHTML = "";
+  shopMessage.textContent = "Chargement des shops...";
+
+  try {
+
+    const shops = await supabaseGet(
+      "so_shops",
+      `select=id,name&district_id=eq.${district.id}&order=name.asc`
+    );
+
+    if (selectedDistrict.id !== district.id) return;
+
+    shopMessage.textContent = shops.length
+      ? ""
+      : "Aucun shop disponible pour ce district.";
+
+    shops.forEach(shop => {
+
+      const icon =
+        shop.name.toLowerCase().includes("flying")
+          ? "✈️"
+          : "🏬";
+
+      const card = createCard(
+        icon,
+        shop.name,
+        () => openShop(shop)
+      );
+
+      shopGrid.appendChild(card);
+
+    });
+
+  } catch (error) {
+
+    console.error(error);
+
+    shopMessage.textContent =
+      "Impossible de charger les shops.";
+
+  }
+}
+
+function openShop(shop) {
+
+  selectedShopTitle.textContent = shop.name;
+
+  // Identifiant conservé pour la future interface
+  sessionStorage.setItem("so_shop_id", shop.id);
+  sessionStorage.setItem("so_shop_name", shop.name);
+
+  showPage(organisationPage);
+}
+
+document.getElementById("backDistricts")
+  .addEventListener("click", () => {
+
+    selectedDistrict = null;
+    showPage(districtPage);
+
+  });
+
+document.getElementById("backShops")
+  .addEventListener("click", () => {
+
+    if (selectedDistrict) {
+      showPage(shopPage);
+    } else {
+      showPage(districtPage);
+    }
+
+  });
+
+loadDistricts();
+
+</script>
+
+</body>
+</html>
