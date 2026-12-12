@@ -1,0 +1,498 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Corrections | Shop Organisation</title>
+
+<style>
+:root {
+  --primary:#5325b5;
+  --background:#f5f3fb;
+  --text:#211447;
+  --muted:#77718a;
+  --border:#e9e4f3;
+  --danger:#c43b48;
+  --success:#17824a;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(110deg,#432096,#6739cc);
+  color:white;
+  text-align:center;
+  padding:38px 20px;
+}
+
+header h1 {
+  margin:0;
+  font-size:30px;
+}
+
+header p {
+  margin:10px 0 0;
+  opacity:.9;
+}
+
+main {
+  max-width:1000px;
+  margin:30px auto;
+  padding:0 18px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:22px;
+  box-shadow:0 8px 22px rgba(50,25,100,.05);
+}
+
+h2 {
+  color:var(--primary);
+  margin-top:0;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+button:disabled {
+  opacity:.55;
+  cursor:not-allowed;
+}
+
+.secondary {
+  background:#ece5fc;
+  color:var(--primary);
+}
+
+.danger {
+  background:var(--danger);
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  margin:15px 0 8px;
+}
+
+input {
+  width:100%;
+  padding:13px;
+  border:1px solid #d9d4e5;
+  border-radius:10px;
+  font:inherit;
+}
+
+.completion {
+  border:1px solid var(--border);
+  border-radius:12px;
+  padding:18px;
+  margin-top:13px;
+  background:#faf9fe;
+}
+
+.completion h3 {
+  margin:0 0 12px;
+  color:var(--primary);
+}
+
+.completion p {
+  margin:7px 0;
+  line-height:1.5;
+}
+
+.completion button {
+  margin-top:12px;
+}
+
+.message {
+  color:var(--muted);
+  line-height:1.6;
+}
+
+.error { color:var(--danger); }
+.success { color:var(--success); }
+
+.hidden { display:none!important; }
+
+.actions {
+  display:flex;
+  gap:10px;
+  flex-wrap:wrap;
+  margin-bottom:22px;
+}
+
+footer {
+  text-align:center;
+  padding:30px 15px;
+  color:var(--muted);
+  font-size:13px;
+  line-height:1.9;
+}
+
+footer strong {
+  color:var(--primary);
+}
+
+@media(max-width:600px) {
+  header h1 {font-size:24px;}
+  .card {padding:18px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>🏪 Shop Organisation</h1>
+  <p>Correction des validations</p>
+</header>
+
+<main>
+
+  <div class="actions">
+    <button class="secondary"
+      onclick="location.href='manager.html'">
+      ← Retour Manager
+    </button>
+  </div>
+
+  <section class="card">
+    <h2 id="shopTitle">Chargement...</h2>
+
+    <p class="message">
+      Retrouvez les tâches validées et corrigez
+      les éventuelles erreurs d'encodage.
+    </p>
+
+    <p id="status" class="message" aria-live="polite"></p>
+  </section>
+
+  <section class="card">
+
+    <h2>🔐 Autorisation Manager</h2>
+
+    <label for="pin">Code PIN Manager</label>
+
+    <input
+      id="pin"
+      type="password"
+      inputmode="numeric"
+      autocomplete="off"
+      placeholder="Introduisez votre PIN">
+
+    <p class="message">
+      Le PIN sera vérifié par Supabase
+      lors de chaque annulation.
+    </p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>✅ Dernières validations</h2>
+
+    <p class="message">
+      Les 50 dernières validations du shop
+      sont affichées ci-dessous.
+    </p>
+
+    <div id="completionList">
+      Chargement...
+    </div>
+
+  </section>
+
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const shopId =
+  Number(sessionStorage.getItem("so_shop_id"));
+
+const shopName =
+  sessionStorage.getItem("so_shop_name");
+
+const $ = id => document.getElementById(id);
+
+let sellers = [];
+let tasks = [];
+
+async function api(path,options={}) {
+
+  const response=await fetch(
+    SUPABASE_URL+"/rest/v1/"+path,
+    {
+      ...options,
+      headers:{
+        apikey:SUPABASE_KEY,
+        "Content-Type":"application/json",
+        ...(options.headers||{})
+      }
+    }
+  );
+
+  const text=await response.text();
+
+  let data;
+
+  try {
+    data=text?JSON.parse(text):null;
+  } catch {
+    data=text;
+  }
+
+  if(!response.ok) {
+    throw new Error(
+      data?.message ||
+      "Erreur Supabase "+response.status
+    );
+  }
+
+  return data;
+}
+
+async function rpc(name,params) {
+
+  return api("rpc/"+name,{
+    method:"POST",
+    body:JSON.stringify(params)
+  });
+
+}
+
+function formatDate(date) {
+
+  if(!date)return "";
+
+  const [y,m,d]=date.split("-");
+
+  return `${d}/${m}/${y}`;
+}
+
+function sellerName(id) {
+
+  return sellers.find(s=>s.id===id)?.name
+    || "Vendeur inconnu";
+
+}
+
+function taskName(id) {
+
+  return tasks.find(t=>t.id===id)?.name
+    || "Tâche inconnue";
+
+}
+
+function showStatus(text,error=false) {
+
+  $("status").textContent=text;
+
+  $("status").className=
+    "message "+(error?"error":"success");
+
+}
+
+async function loadData() {
+
+  showStatus("Chargement des validations...");
+
+  try {
+
+    const [sellerData,taskData,completionData]=
+      await Promise.all([
+
+        api(
+          `so_sellers?select=id,name`+
+          `&shop_id=eq.${shopId}`
+        ),
+
+        api(
+          `so_tasks?select=id,name`+
+          `&shop_id=eq.${shopId}`
+        ),
+
+        api(
+          "so_completions?select="+
+          "id,task_id,completed_by,scheduled_date,completed_at,"+
+          "so_tasks!inner(shop_id)"+
+          `&so_tasks.shop_id=eq.${shopId}`+
+          "&order=completed_at.desc&limit=50"
+        )
+
+      ]);
+
+    sellers=sellerData;
+    tasks=taskData;
+
+    renderCompletions(completionData);
+
+    showStatus("Validations actualisées.");
+
+  } catch(error) {
+
+    showStatus(error.message,true);
+
+  }
+
+}
+
+function renderCompletions(completions) {
+
+  const list=$("completionList");
+
+  list.replaceChildren();
+
+  if(!completions.length) {
+    list.textContent=
+      "Aucune validation enregistrée.";
+    return;
+  }
+
+  completions.forEach(completion=>{
+
+    const card=document.createElement("div");
+    card.className="completion";
+
+    const title=document.createElement("h3");
+    title.textContent=taskName(completion.task_id);
+
+    const date=document.createElement("p");
+    date.textContent=
+      "📅 Date prévue : "+
+      formatDate(completion.scheduled_date);
+
+    const seller=document.createElement("p");
+    seller.textContent=
+      "👤 Réalisée par : "+
+      sellerName(completion.completed_by);
+
+    const completed=document.createElement("p");
+    completed.textContent=
+      "✅ Validée le : "+
+      new Date(completion.completed_at)
+        .toLocaleString("fr-BE");
+
+    const button=document.createElement("button");
+    button.className="danger";
+    button.textContent="🗑️ Annuler la validation";
+
+    button.addEventListener("click",async()=>{
+
+      const pin=$("pin").value.trim();
+
+      if(!pin) {
+        showStatus(
+          "Introduisez votre PIN Manager.",true
+        );
+        $("pin").focus();
+        return;
+      }
+
+      const confirmed=confirm(
+        "Annuler la validation de « "+
+        taskName(completion.task_id)+
+        " » du "+
+        formatDate(completion.scheduled_date)+
+        " ?"
+      );
+
+      if(!confirmed)return;
+
+      button.disabled=true;
+
+      try {
+
+        await rpc("so_cancel_completion",{
+          p_pin:pin,
+          p_completion_id:completion.id,
+          p_shop_id:shopId
+        });
+
+        $("pin").value="";
+
+        await loadData();
+
+        showStatus(
+          "✅ Validation annulée avec succès."
+        );
+
+      } catch(error) {
+
+        showStatus(error.message,true);
+        button.disabled=false;
+
+      }
+
+    });
+
+    card.append(
+      title,
+      date,
+      seller,
+      completed,
+      button
+    );
+
+    list.appendChild(card);
+
+  });
+
+}
+
+async function init() {
+
+  if(!Number.isInteger(shopId)||shopId<=0) {
+
+    $("shopTitle").textContent=
+      "Aucun shop sélectionné";
+
+    showStatus(
+      "Retournez à l'accueil et sélectionnez votre shop.",
+      true
+    );
+
+    return;
+  }
+
+  $("shopTitle").textContent=
+    "🏬 "+(shopName||"Shop sélectionné");
+
+  await loadData();
+
+}
+
+init();
+
+</script>
+</body>
+</html>
