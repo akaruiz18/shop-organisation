@@ -1,290 +1,293 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
 <title>Organisation du shop | Shop Organisation</title>
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 
 <style>
 :root {
-  --primary:#5325b5;
-  --background:#f5f3fb;
-  --text:#211447;
-  --muted:#77718a;
-  --border:#e9e4f3;
-  --success:#17824a;
-  --danger:#c43b48;
-  --warning:#b66a00;
+ --primary:#5325b5;
+ --background:#f5f3fb;
+ --text:#211447;
+ --muted:#77718a;
+ --border:#e9e4f3;
+ --success:#17824a;
+ --danger:#c43b48;
+ --warning:#b66a00;
 }
 
-* {box-sizing:border-box}
+* {
+ box-sizing:border-box;
+}
 
 body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--background);
-  color:var(--text);
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--background);
+ color:var(--text);
 }
 
 header {
-  background:linear-gradient(110deg,#432096,#6739cc);
-  color:white;
-  text-align:center;
-  padding:38px 20px;
+ background:linear-gradient(110deg,#432096,#6739cc);
+ color:white;
+ text-align:center;
+ padding:38px 20px;
 }
 
 header h1 {
-  margin:0;
-  font-size:30px;
+ margin:0;
+ font-size:30px;
 }
 
 header p {
-  margin:10px 0 0;
-  opacity:.9;
+ margin:10px 0 0;
+ opacity:.9;
 }
 
 main {
-  max-width:1050px;
-  margin:30px auto;
-  padding:0 18px;
+ max-width:1050px;
+ margin:30px auto;
+ padding:0 18px;
 }
 
 .card {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:25px;
-  margin-bottom:22px;
-  box-shadow:0 8px 22px rgba(50,25,100,.05);
+ background:white;
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:25px;
+ margin-bottom:22px;
+ box-shadow:0 8px 22px rgba(50,25,100,.05);
 }
 
 h2 {
-  color:var(--primary);
-  margin-top:0;
+ color:var(--primary);
+ margin-top:0;
 }
 
 button {
-  border:0;
-  border-radius:10px;
-  padding:12px 18px;
-  background:var(--primary);
-  color:white;
-  font-weight:bold;
-  font-size:14px;
-  cursor:pointer;
+ border:0;
+ border-radius:10px;
+ padding:12px 18px;
+ background:var(--primary);
+ color:white;
+ font-weight:bold;
+ font-size:14px;
+ cursor:pointer;
 }
 
 button:disabled {
-  opacity:.55;
-  cursor:not-allowed;
+ opacity:.55;
+ cursor:not-allowed;
 }
 
 .secondary {
-  background:#ece5fc;
-  color:var(--primary);
+ background:#ece5fc;
+ color:var(--primary);
 }
 
 .actions {
-  display:flex;
-  gap:10px;
-  flex-wrap:wrap;
-  margin-bottom:22px;
+ display:flex;
+ gap:10px;
+ flex-wrap:wrap;
+ margin-bottom:22px;
 }
 
 .task {
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:20px;
-  margin-top:15px;
-  background:#faf9fe;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+ margin-top:15px;
+ background:#faf9fe;
 }
 
 .task.done {
-  background:#effaf3;
-  border-color:#b9e4c8;
+ background:#effaf3;
+ border-color:#b9e4c8;
 }
 
 .task.late {
-  background:#fff8ed;
-  border-color:#f0d6a5;
+ background:#fff8ed;
+ border-color:#f0d6a5;
 }
 
 .task h3 {
-  margin:0 0 12px;
-  color:var(--primary);
+ margin:0 0 12px;
+ color:var(--primary);
 }
 
 .task p {
-  margin:8px 0;
-  line-height:1.5;
+ margin:8px 0;
+ line-height:1.5;
 }
 
 .badge {
-  display:inline-block;
-  padding:6px 11px;
-  border-radius:20px;
-  font-size:12px;
-  font-weight:bold;
-  margin:10px 0;
+ display:inline-block;
+ padding:6px 11px;
+ border-radius:20px;
+ font-size:12px;
+ font-weight:bold;
+ margin:10px 0;
 }
 
 .todoBadge {
-  background:#fce9ec;
-  color:var(--danger);
+ background:#fce9ec;
+ color:var(--danger);
 }
 
 .doneBadge {
-  background:#d9f3e2;
-  color:var(--success);
+ background:#d9f3e2;
+ color:var(--success);
 }
 
 .lateBadge {
-  background:#ffebc9;
-  color:var(--warning);
+ background:#ffebc9;
+ color:var(--warning);
 }
 
 select {
-  width:100%;
-  padding:13px;
-  border:1px solid #d9d4e5;
-  border-radius:10px;
-  font:inherit;
-  margin:12px 0;
+ width:100%;
+ padding:13px;
+ border:1px solid #d9d4e5;
+ border-radius:10px;
+ font:inherit;
+ margin:12px 0;
 }
 
 .message {
-  color:var(--muted);
-  line-height:1.6;
+ color:var(--muted);
+ line-height:1.6;
 }
 
 .error {
-  color:var(--danger);
+ color:var(--danger);
 }
 
 .hidden {
-  display:none!important;
+ display:none!important;
 }
 
 .validation {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:12px;
-  padding:15px;
-  margin-top:15px;
+ background:white;
+ border:1px solid var(--border);
+ border-radius:12px;
+ padding:15px;
+ margin-top:15px;
 }
 
 footer {
-  text-align:center;
-  padding:30px 15px;
-  font-size:13px;
-  line-height:1.9;
-  color:var(--muted);
+ text-align:center;
+ padding:30px 15px;
+ font-size:13px;
+ line-height:1.9;
+ color:var(--muted);
 }
 
 footer strong {
-  color:var(--primary);
+ color:var(--primary);
 }
 
-@media(max-width:600px) {
-  header h1 {font-size:24px}
-  .card {padding:18px}
-  .task {padding:15px}
-}
-  /* Tâches du jour sur deux colonnes */
 #todayTasks {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 15px;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:15px;
 }
 
 #todayTasks .task {
-    margin-top: 0;
-    min-width: 0;
+ margin-top:0;
+ min-width:0;
 }
 
-/* Smartphone : une seule colonne */
-@media (max-width: 650px) {
-    #todayTasks {
-        grid-template-columns: 1fr;
-    }
-}
-  /* Espacement entre statut et validation */
 .task .badge {
-    margin-right: 15px;
-    margin-bottom: 12px;
+ margin-right:15px;
+ margin-bottom:12px;
 }
 
-/* Bouton de validation plus explicite */
 .task > button {
-    display: inline-block;
-    margin-top: 10px;
-    padding: 13px 18px;
-    background: #5325b5;
-    border-radius: 10px;
-    font-size: 13px;
-    line-height: 1.5;
-    transition: background 0.2s, transform 0.2s;
+ display:inline-block;
+ margin-top:10px;
+ padding:13px 18px;
+ background:#5325b5;
+ border-radius:10px;
+ font-size:13px;
+ line-height:1.5;
+ transition:background .2s,transform .2s;
 }
 
 .task > button:hover {
-    background: #351184;
-    transform: translateY(-2px);
+ background:#351184;
+ transform:translateY(-2px);
 }
 
 .task > button:focus-visible {
-    outline: 3px solid #a782ff;
-    outline-offset: 3px;
+ outline:3px solid #a782ff;
+ outline-offset:3px;
 }
-  /* Mise en évidence des responsables et backups */
 
 .people-box {
-    display: grid;
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 10px;
-    margin: 18px 0;
+ display:grid;
+ grid-template-columns:repeat(2,minmax(0,1fr));
+ gap:10px;
+ margin:18px 0;
 }
 
 .person {
-    display: flex;
-    flex-direction: column;
-    gap: 7px;
-    padding: 13px;
-    border-radius: 11px;
-    min-width: 0;
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+ padding:13px;
+ border-radius:11px;
+ min-width:0;
 }
 
 .person span {
-    font-size: 11px;
-    font-weight: bold;
-    letter-spacing: 0.5px;
+ font-size:11px;
+ font-weight:bold;
+ letter-spacing:.5px;
 }
 
 .person strong {
-    font-size: 18px;
-    line-height: 1.3;
-    overflow-wrap: anywhere;
+ font-size:18px;
+ line-height:1.3;
+ overflow-wrap:anywhere;
 }
 
 .responsible {
-    background: #ebe3ff;
-    border: 1px solid #d6c5ff;
-    color: #351184;
+ background:#ebe3ff;
+ border:1px solid #d6c5ff;
+ color:#351184;
 }
 
 .backup {
-    background: #e8f1ff;
-    border: 1px solid #c8dcff;
-    color: #17529a;
+ background:#e8f1ff;
+ border:1px solid #c8dcff;
+ color:#17529a;
 }
 
-/* Adaptation aux petits écrans */
+@media(max-width:650px) {
+ header h1 {
+  font-size:24px;
+ }
 
-@media (max-width: 450px) {
-    .people-box {
-        grid-template-columns: 1fr;
-    }
+ .card {
+  padding:18px;
+ }
+
+ .task {
+  padding:15px;
+ }
+
+ #todayTasks {
+  grid-template-columns:1fr;
+ }
+}
+
+@media(max-width:450px) {
+ .people-box {
+  grid-template-columns:1fr;
+ }
 }
 </style>
 </head>
@@ -292,476 +295,581 @@ footer strong {
 <body>
 
 <header>
-  <h1>🏪 Shop Organisation</h1>
-  <p>Les responsabilités de votre shop</p>
+ <h1>🏪 Shop Organisation</h1>
+ <p>Les responsabilités de votre shop</p>
 </header>
 
 <main>
 
-  <div class="actions">
-    <button class="secondary"
-      onclick="location.href='index.html?shops=1'">
-      ← Retour aux shops
-    </button>
+<div class="actions">
 
-    <button class="secondary"
-      onclick="location.href='manager.html'">
-      🔐 Manager
-    </button>
+ <button
+  class="secondary"
+  onclick="location.href='index.html?shops=1'">
+  ← Retour aux shops
+ </button>
 
-    <button class="secondary" onclick="loadData()">
-      🔄 Actualiser
-    </button>
+ <button
+  class="secondary"
+  onclick="location.href='manager.html'">
+  🔐 Manager
+ </button>
 
-    <button class="secondary"
+ <button
+  class="secondary"
+  onclick="loadData()">
+  🔄 Actualiser
+ </button>
+
+ <button
+  class="secondary"
   onclick="location.href='historique.html'">
   📊 Historique & Équité
-</button>
-    
-  </div>
+ </button>
 
-  <section class="card">
-    <h2 id="shopTitle">Chargement...</h2>
-    <p id="todayLabel"></p>
-    <p id="status" class="message"></p>
-  </section>
+</div>
 
-  <section class="card">
-    <h2>📋 Tâches du jour</h2>
-    <div id="todayTasks">
-      Chargement des responsabilités...
-    </div>
-  </section>
+<section class="card">
 
-  <section class="card">
-    <h2>⏰ Tâches en retard</h2>
-    <p class="message">
-      Les tâches non effectuées apparaissent ici
-      uniquement si leur report automatique est activé.
-    </p>
+ <h2 id="shopTitle">Chargement...</h2>
 
-    <div id="lateTasks"></div>
-  </section>
+ <p id="todayLabel"></p>
+
+ <p id="status" class="message"></p>
+
+</section>
+
+<section class="card">
+
+ <h2>📋 Tâches du jour</h2>
+
+ <div id="todayTasks">
+  Chargement des responsabilités...
+ </div>
+
+</section>
+
+<section class="card">
+
+ <h2>⏰ Tâches en retard</h2>
+
+ <p class="message">
+  Les tâches non effectuées apparaissent ici
+  uniquement si leur report automatique est activé.
+ </p>
+
+ <div id="lateTasks"></div>
+
+</section>
 
 </main>
 
 <footer>
-  Designed & Developed by Jordi Meda<br>
-  <strong>Shop Organisation | The Power of Sales</strong>
+ Designed &amp; Developed by Jordi Meda<br>
+ <strong>Shop Organisation | The Power of Sales</strong>
 </footer>
 
 <script>
+"use strict";
 
 const SUPABASE_URL =
-  "https://wzcogwoujqyiaqaoueto.supabase.co";
+ "https://wzcogwoujqyiaqaoueto.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+ "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
 
 const shopId =
-  Number(sessionStorage.getItem("so_shop_id"));
+ Number(sessionStorage.getItem("so_shop_id"));
 
 const shopName =
-  sessionStorage.getItem("so_shop_name");
+ sessionStorage.getItem("so_shop_name");
 
 const $ = id => document.getElementById(id);
 
-let sellers = [];
-let tasks = [];
-let assignments = [];
-let completions = [];
+let sellers=[];
+let tasks=[];
+let assignments=[];
+let completions=[];
 
 function todayBelgium() {
-  return new Intl.DateTimeFormat("en-CA", {
-    timeZone:"Europe/Brussels",
-    year:"numeric",
-    month:"2-digit",
-    day:"2-digit"
-  }).format(new Date());
+
+ const parts=new Intl.DateTimeFormat(
+  "en-GB",
+  {
+   timeZone:"Europe/Brussels",
+   year:"numeric",
+   month:"2-digit",
+   day:"2-digit"
+  }
+ ).formatToParts(new Date());
+
+ const get=type=>
+  parts.find(p=>p.type===type).value;
+
+ return get("year")+"-"+
+  get("month")+"-"+
+  get("day");
 }
 
 function formatDate(date) {
-  const [y,m,d]=date.split("-");
-  return `${d}/${m}/${y}`;
+ const [year,month,day]=date.split("-");
+ return `${day}/${month}/${year}`;
 }
 
 function dayNumber(date) {
-  const d=new Date(date+"T12:00:00Z");
-  const day=d.getUTCDay();
-  return day===0 ? 7 : day;
+ const d=new Date(date+"T12:00:00Z");
+ const day=d.getUTCDay();
+ return day===0?7:day;
 }
 
 function previousDate(date) {
-  const d=new Date(date+"T12:00:00Z");
-  d.setUTCDate(d.getUTCDate()-1);
-  return d.toISOString().slice(0,10);
+ const d=new Date(date+"T12:00:00Z");
+ d.setUTCDate(d.getUTCDate()-1);
+ return d.toISOString().slice(0,10);
 }
 
 async function api(path,options={}) {
-  const response=await fetch(
-    SUPABASE_URL+"/rest/v1/"+path,
-    {
-      ...options,
-      headers:{
-        apikey:SUPABASE_KEY,
-        "Content-Type":"application/json",
-        ...(options.headers||{})
-      }
-    }
+
+ const response=await fetch(
+  SUPABASE_URL+"/rest/v1/"+path,
+  {
+   ...options,
+   headers:{
+    apikey:SUPABASE_KEY,
+    "Content-Type":"application/json",
+    ...(options.headers||{})
+   }
+  }
+ );
+
+ const text=await response.text();
+
+ let data;
+
+ try {
+  data=text?JSON.parse(text):null;
+ }catch {
+  data=text;
+ }
+
+ if(!response.ok) {
+  throw new Error(
+   data?.message||
+   "Erreur Supabase "+response.status
   );
+ }
 
-  const text=await response.text();
-  let data;
-
-  try {
-    data=text?JSON.parse(text):null;
-  } catch {
-    data=text;
-  }
-
-  if(!response.ok) {
-    throw new Error(
-      data?.message ||
-      "Erreur Supabase "+response.status
-    );
-  }
-
-  return data;
+ return data;
 }
 
 async function rpc(name,params) {
-  return api("rpc/"+name,{
-    method:"POST",
-    body:JSON.stringify(params)
-  });
+
+ return api("rpc/"+name,{
+  method:"POST",
+  body:JSON.stringify(params)
+ });
+
 }
 
 function sellerName(id) {
-  return sellers.find(s=>s.id===id)?.name
-    || "Non défini";
+ return sellers.find(s=>s.id===id)?.name
+  ||"Non défini";
 }
 
 function getAssignment(taskId,date) {
-  return assignments.find(a=>
-    a.task_id===taskId &&
-    a.start_date<=date &&
-    a.end_date>=date
-  );
+ return assignments.find(a=>
+  a.task_id===taskId &&
+  a.start_date<=date &&
+  a.end_date>=date
+ );
 }
 
 function getCompletion(taskId,date) {
-  return completions.find(c=>
-    c.task_id===taskId &&
-    c.scheduled_date===date
-  );
+ return completions.find(c=>
+  c.task_id===taskId &&
+  c.scheduled_date===date
+ );
 }
 
 function createTaskCard(task,date,isLate=false) {
-  const assignment=getAssignment(task.id,date);
-  const completion=getCompletion(task.id,date);
 
-  const card=document.createElement("div");
-  card.className="task";
+ const assignment=getAssignment(task.id,date);
+ const completion=getCompletion(task.id,date);
 
-  if(completion) card.classList.add("done");
-  else if(isLate) card.classList.add("late");
+ const card=document.createElement("div");
+ card.className="task";
 
-  const title=document.createElement("h3");
-  title.textContent=task.name;
-  card.appendChild(title);
+ if(completion) {
+  card.classList.add("done");
+ }else if(isLate) {
+  card.classList.add("late");
+ }
 
-  if(task.description) {
-    const description=document.createElement("p");
-    description.textContent=task.description;
-    card.appendChild(description);
-  }
+ const title=document.createElement("h3");
+ title.textContent=task.name;
+ card.appendChild(title);
 
-  const peopleBox=document.createElement("div");
-peopleBox.className="people-box";
+ if(task.description) {
+  const description=document.createElement("p");
+  description.textContent=task.description;
+  card.appendChild(description);
+ }
 
-const responsible=document.createElement("div");
-responsible.className="person responsible";
+ const peopleBox=document.createElement("div");
+ peopleBox.className="people-box";
 
-const responsibleLabel=document.createElement("span");
-responsibleLabel.textContent="👤 RESPONSABLE";
+ const responsible=document.createElement("div");
+ responsible.className="person responsible";
 
-const responsibleName=document.createElement("strong");
-responsibleName.textContent=sellerName(assignment.seller_id);
+ const responsibleLabel=document.createElement("span");
+ responsibleLabel.textContent="👤 RESPONSABLE";
 
-responsible.append(responsibleLabel,responsibleName);
+ const responsibleName=document.createElement("strong");
 
-const backup=document.createElement("div");
-backup.className="person backup";
+ responsibleName.textContent=assignment
+  ?sellerName(assignment.seller_id)
+  :"Non attribué";
 
-const backupLabel=document.createElement("span");
-backupLabel.textContent="🔄 BACKUP";
+ responsible.append(
+  responsibleLabel,
+  responsibleName
+ );
 
-const backupName=document.createElement("strong");
-backupName.textContent=assignment.backup_id
- ?sellerName(assignment.backup_id)
- :"Aucun";
+ const backup=document.createElement("div");
+ backup.className="person backup";
 
-backup.append(backupLabel,backupName);
+ const backupLabel=document.createElement("span");
+ backupLabel.textContent="🔄 BACKUP";
 
-peopleBox.append(responsible,backup);
-card.appendChild(peopleBox);
+ const backupName=document.createElement("strong");
 
-  const badge=document.createElement("span");
-  badge.className="badge";
+ backupName.textContent=assignment?.backup_id
+  ?sellerName(assignment.backup_id)
+  :"Aucun";
 
-  if(completion) {
-    badge.classList.add("doneBadge");
-    badge.textContent="✅ Effectuée";
-  } else if(isLate) {
-    badge.classList.add("lateBadge");
-    badge.textContent="⏰ En retard";
-  } else {
-    badge.classList.add("todoBadge");
-    badge.textContent="À effectuer";
-  }
+ backup.append(
+  backupLabel,
+  backupName
+ );
 
-  card.appendChild(badge);
+ peopleBox.append(responsible,backup);
+ card.appendChild(peopleBox);
 
-  if(isLate) {
-    const dateText=document.createElement("p");
-    dateText.textContent=
-      "Prévue le "+formatDate(date);
-    card.appendChild(dateText);
-  }
+ const badge=document.createElement("span");
+ badge.className="badge";
 
-  if(completion) {
-    const completed=document.createElement("p");
-    completed.textContent=
-      "Réalisée par : "+
-      sellerName(completion.completed_by);
-    card.appendChild(completed);
-  } else {
-    const button=document.createElement("button");
-    button.textContent="✅ J'ai terminé cette tâche → Valider";
+ if(completion) {
+  badge.classList.add("doneBadge");
+  badge.textContent="✅ Effectuée";
+ }else if(isLate) {
+  badge.classList.add("lateBadge");
+  badge.textContent="⏰ En retard";
+ }else {
+  badge.classList.add("todoBadge");
+  badge.textContent="À effectuer";
+ }
 
-    button.addEventListener("click",()=>{
-      showValidation(card,task,date,button);
-    });
+ card.appendChild(badge);
 
-    card.appendChild(button);
-  }
+ if(isLate) {
+  const dateText=document.createElement("p");
 
-  return card;
+  dateText.textContent=
+   "Prévue le "+formatDate(date);
+
+  card.appendChild(dateText);
+ }
+
+ if(completion) {
+
+  const completed=document.createElement("p");
+
+  completed.textContent=
+   "Réalisée par : "+
+   sellerName(completion.completed_by);
+
+  card.appendChild(completed);
+
+ }else {
+
+  const button=document.createElement("button");
+
+  button.textContent=
+   "✅ J'ai terminé cette tâche → Valider";
+
+  button.addEventListener("click",()=>{
+   showValidation(card,task,date,button);
+  });
+
+  card.appendChild(button);
+
+ }
+
+ return card;
 }
 
 function showValidation(card,task,date,button) {
-  const existing=card.querySelector(".validation");
 
-  if(existing) {
-    existing.remove();
-    return;
+ const existing=card.querySelector(".validation");
+
+ if(existing) {
+  existing.remove();
+  return;
+ }
+
+ const panel=document.createElement("div");
+ panel.className="validation";
+
+ const label=document.createElement("strong");
+
+ label.textContent=
+  "Qui a réellement effectué cette tâche ?";
+
+ const select=document.createElement("select");
+
+ const placeholder=document.createElement("option");
+ placeholder.value="";
+ placeholder.textContent="Sélectionnez un vendeur";
+
+ select.appendChild(placeholder);
+
+ sellers.filter(s=>s.active).forEach(s=>{
+
+  const option=document.createElement("option");
+
+  option.value=s.id;
+  option.textContent=s.name;
+
+  select.appendChild(option);
+
+ });
+
+ const confirm=document.createElement("button");
+ confirm.textContent="Confirmer la validation";
+
+ const feedback=document.createElement("p");
+ feedback.className="message";
+
+ confirm.addEventListener("click",async()=>{
+
+  const sellerId=Number(select.value);
+
+  if(!sellerId) {
+   feedback.textContent=
+    "Sélectionnez le vendeur ayant effectué la tâche.";
+   return;
   }
 
-  const panel=document.createElement("div");
-  panel.className="validation";
+  confirm.disabled=true;
+  button.disabled=true;
 
-  const label=document.createElement("strong");
-  label.textContent=
-    "Qui a réellement effectué cette tâche ?";
+  try {
 
-  const select=document.createElement("select");
+   await rpc("so_complete_task",{
+    p_task_id:task.id,
+    p_seller_id:sellerId,
+    p_scheduled_date:date
+   });
 
-  const placeholder=document.createElement("option");
-  placeholder.value="";
-  placeholder.textContent="Sélectionnez un vendeur";
-  select.appendChild(placeholder);
+   await loadData();
 
-  sellers.filter(s=>s.active).forEach(s=>{
-    const option=document.createElement("option");
-    option.value=s.id;
-    option.textContent=s.name;
-    select.appendChild(option);
-  });
+  }catch(error) {
 
-  const confirm=document.createElement("button");
-  confirm.textContent="Confirmer la validation";
+   feedback.textContent=error.message;
+   feedback.classList.add("error");
 
-  const feedback=document.createElement("p");
-  feedback.className="message";
+   confirm.disabled=false;
+   button.disabled=false;
 
-  confirm.addEventListener("click",async()=>{
-    const sellerId=Number(select.value);
+  }
 
-    if(!sellerId) {
-      feedback.textContent=
-        "Sélectionnez le vendeur ayant effectué la tâche.";
-      return;
-    }
+ });
 
-    confirm.disabled=true;
-    button.disabled=true;
+ panel.append(
+  label,
+  select,
+  confirm,
+  feedback
+ );
 
-    try {
-      await rpc("so_complete_task",{
-        p_task_id:task.id,
-        p_seller_id:sellerId,
-        p_scheduled_date:date
-      });
-
-      await loadData();
-
-    } catch(error) {
-      feedback.textContent=error.message;
-      feedback.classList.add("error");
-      confirm.disabled=false;
-      button.disabled=false;
-    }
-  });
-
-  panel.append(label,select,confirm,feedback);
-  card.appendChild(panel);
+ card.appendChild(panel);
 }
 
 function renderTasks() {
-  const today=todayBelgium();
 
-  const todayContainer=$("todayTasks");
-  const lateContainer=$("lateTasks");
+ const today=todayBelgium();
 
-  todayContainer.replaceChildren();
-  lateContainer.replaceChildren();
+ const todayContainer=$("todayTasks");
+ const lateContainer=$("lateTasks");
 
-  let todayCount=0;
-  let lateCount=0;
+ todayContainer.replaceChildren();
+ lateContainer.replaceChildren();
 
-  tasks.filter(t=>t.active).forEach(task=>{
-    const assignment=getAssignment(task.id,today);
+ let todayCount=0;
+ let lateCount=0;
+
+ tasks.filter(t=>t.active).forEach(task=>{
+
+  const assignment=getAssignment(task.id,today);
+
+  if(
+   assignment &&
+   (task.weekdays||[]).includes(dayNumber(today))
+  ) {
+   todayContainer.appendChild(
+    createTaskCard(task,today)
+   );
+
+   todayCount++;
+  }
+
+  if(task.carry_over) {
+
+   const firstAssignment=assignments
+    .filter(a=>a.task_id===task.id)
+    .sort((a,b)=>
+     a.start_date.localeCompare(b.start_date)
+    )[0];
+
+   if(!firstAssignment)return;
+
+   let date=previousDate(today);
+   let checked=0;
+
+   while(
+    date>=firstAssignment.start_date &&
+    checked<365
+   ) {
+
+    const oldAssignment=getAssignment(
+     task.id,
+     date
+    );
 
     if(
-      assignment &&
-      (task.weekdays||[]).includes(dayNumber(today))
+     oldAssignment &&
+     (task.weekdays||[]).includes(dayNumber(date)) &&
+     !getCompletion(task.id,date)
     ) {
-      todayContainer.appendChild(
-        createTaskCard(task,today)
-      );
-      todayCount++;
+     lateContainer.appendChild(
+      createTaskCard(task,date,true)
+     );
+
+     lateCount++;
     }
 
-    if(task.carry_over) {
-      const firstAssignment=assignments
-        .filter(a=>a.task_id===task.id)
-        .sort((a,b)=>a.start_date.localeCompare(b.start_date))[0];
+    date=previousDate(date);
+    checked++;
 
-      if(!firstAssignment) return;
-
-      let date=previousDate(today);
-      let checked=0;
-
-      while(date>=firstAssignment.start_date && checked<365) {
-        const oldAssignment=getAssignment(task.id,date);
-
-        if(
-          oldAssignment &&
-          (task.weekdays||[]).includes(dayNumber(date)) &&
-          !getCompletion(task.id,date)
-        ) {
-          lateContainer.appendChild(
-            createTaskCard(task,date,true)
-          );
-          lateCount++;
-        }
-
-        date=previousDate(date);
-        checked++;
-      }
-    }
-  });
-
-  if(!todayCount) {
-    todayContainer.textContent=
-      "Aucune tâche prévue aujourd'hui.";
+   }
   }
 
-  if(!lateCount) {
-    lateContainer.textContent=
-      "Aucune tâche en retard.";
-  }
+ });
+
+ if(!todayCount) {
+  todayContainer.textContent=
+   "Aucune tâche prévue aujourd'hui.";
+ }
+
+ if(!lateCount) {
+  lateContainer.textContent=
+   "Aucune tâche en retard.";
+ }
 }
 
 async function loadData() {
-  $("status").textContent="Actualisation des tâches...";
 
-  try {
-    const today=todayBelgium();
+ $("status").textContent=
+  "Actualisation des tâches...";
 
-    const [
-      sellerData,
-      taskData,
-      assignmentData,
-      completionData
-    ]=await Promise.all([
-      api(
-        `so_sellers?select=id,name,active`+
-        `&shop_id=eq.${shopId}`
-      ),
+ $("status").classList.remove("error");
 
-      api(
-        `so_tasks?select=*`+
-        `&shop_id=eq.${shopId}`
-      ),
+ try {
 
-      api(
-        "so_assignments?select="+
-        "id,task_id,seller_id,backup_id,start_date,end_date,"+
-        "so_tasks!inner(shop_id)"+
-        `&so_tasks.shop_id=eq.${shopId}`+
-        "&order=start_date.desc&limit=10000"
-      ),
+  const [
+   sellerData,
+   taskData,
+   assignmentData,
+   completionData
+  ]=await Promise.all([
 
-      api(
-        "so_completions?select="+
-        "task_id,completed_by,scheduled_date,"+
-        "so_tasks!inner(shop_id)"+
-        `&so_tasks.shop_id=eq.${shopId}`+
-        "&order=scheduled_date.desc&limit=10000"
-      )
-    ]);
+   api(
+    `so_sellers?select=id,name,active`+
+    `&shop_id=eq.${shopId}`
+   ),
 
-    sellers=sellerData;
-    tasks=taskData;
-    assignments=assignmentData;
-    completions=completionData;
+   api(
+    `so_tasks?select=*`+
+    `&shop_id=eq.${shopId}`
+   ),
 
-    renderTasks();
+   api(
+    "so_assignments?select="+
+    "id,task_id,seller_id,backup_id,start_date,end_date,"+
+    "so_tasks!inner(shop_id)"+
+    `&so_tasks.shop_id=eq.${shopId}`+
+    "&order=start_date.desc&limit=10000"
+   ),
 
-    $("status").textContent=
-      "Dernière actualisation : "+
-      new Date().toLocaleTimeString("fr-BE");
+   api(
+    "so_completions?select="+
+    "task_id,completed_by,scheduled_date,"+
+    "so_tasks!inner(shop_id)"+
+    `&so_tasks.shop_id=eq.${shopId}`+
+    "&order=scheduled_date.desc&limit=10000"
+   )
 
-  } catch(error) {
-    $("status").textContent=
-      "Erreur : "+error.message;
-    $("status").classList.add("error");
-  }
+  ]);
+
+  sellers=sellerData;
+  tasks=taskData;
+  assignments=assignmentData;
+  completions=completionData;
+
+  renderTasks();
+
+  $("status").textContent=
+   "Dernière actualisation : "+
+   new Date().toLocaleTimeString("fr-BE");
+
+ }catch(error) {
+
+  $("status").textContent=
+   "Erreur : "+error.message;
+
+  $("status").classList.add("error");
+
+ }
 }
 
-function init() {
-  if(!Number.isInteger(shopId)||shopId<=0) {
-    $("shopTitle").textContent="Aucun shop sélectionné";
-    $("status").textContent=
-      "Retournez à l'accueil et sélectionnez votre shop.";
-    return;
-  }
+async function init() {
 
+ if(
+  !Number.isSafeInteger(shopId) ||
+  shopId<=0
+ ) {
   $("shopTitle").textContent=
-    "🏬 "+(shopName||"Shop sélectionné");
+   "Aucun shop sélectionné";
 
-  $("todayLabel").textContent=
-    "Organisation du "+formatDate(todayBelgium());
+  $("status").textContent=
+   "Retournez à l'accueil et sélectionnez votre shop.";
 
-  loadData();
+  return;
+ }
 
-  // Actualisation automatique toutes les 30 secondes
-  setInterval(loadData,30000);
+ $("shopTitle").textContent=
+  "🏬 "+(shopName||"Shop sélectionné");
+
+ $("todayLabel").textContent=
+  "Organisation du "+formatDate(todayBelgium());
+
+ await loadData();
+
+ setInterval(loadData,30000);
 }
 
 init();
-
 </script>
+
 </body>
 </html>
