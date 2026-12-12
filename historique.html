@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<title>Historique | Shop Organisation</title>
+
+<style>
+:root {
+  --primary:#5325b5;
+  --background:#f5f3fb;
+  --text:#211447;
+  --muted:#77718a;
+  --border:#e9e4f3;
+}
+
+* { box-sizing:border-box; }
+
+body {
+  margin:0;
+  font-family:Arial,Helvetica,sans-serif;
+  background:var(--background);
+  color:var(--text);
+}
+
+header {
+  background:linear-gradient(110deg,#432096,#6739cc);
+  color:white;
+  text-align:center;
+  padding:38px 20px;
+}
+
+header h1 {
+  margin:0;
+  font-size:30px;
+}
+
+header p {
+  margin:10px 0 0;
+}
+
+main {
+  max-width:1050px;
+  margin:30px auto;
+  padding:0 18px;
+}
+
+.card {
+  background:white;
+  border:1px solid var(--border);
+  border-radius:18px;
+  padding:25px;
+  margin-bottom:22px;
+  box-shadow:0 8px 22px rgba(50,25,100,.05);
+}
+
+h2 {
+  color:var(--primary);
+  margin-top:0;
+}
+
+button {
+  border:0;
+  border-radius:10px;
+  padding:12px 18px;
+  background:var(--primary);
+  color:white;
+  font-weight:bold;
+  cursor:pointer;
+}
+
+.secondary {
+  background:#ece5fc;
+  color:var(--primary);
+}
+
+select {
+  width:100%;
+  padding:13px;
+  border:1px solid var(--border);
+  border-radius:10px;
+  font:inherit;
+  background:white;
+}
+
+label {
+  display:block;
+  font-weight:bold;
+  margin:15px 0 8px;
+}
+
+.filters {
+  display:grid;
+  grid-template-columns:1fr 1fr;
+  gap:20px;
+}
+
+.table-wrap {
+  overflow-x:auto;
+}
+
+table {
+  width:100%;
+  border-collapse:collapse;
+  margin-top:18px;
+}
+
+th,td {
+  padding:15px;
+  text-align:left;
+  border-bottom:1px solid var(--border);
+}
+
+th {
+  background:#f0eafb;
+  color:var(--primary);
+}
+
+tr:hover {
+  background:#faf8ff;
+}
+
+.number {
+  text-align:center;
+  font-weight:bold;
+}
+
+.info {
+  color:var(--muted);
+  line-height:1.6;
+}
+
+footer {
+  text-align:center;
+  color:var(--muted);
+  padding:30px 15px;
+  font-size:13px;
+  line-height:1.9;
+}
+
+footer strong {
+  color:var(--primary);
+}
+
+@media(max-width:600px) {
+  header h1 {font-size:24px;}
+  .card {padding:18px;}
+  .filters {grid-template-columns:1fr;}
+  th,td {padding:11px 8px;font-size:13px;}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>📊 Shop Organisation</h1>
+  <p>Historique & Équité</p>
+</header>
+
+<main>
+
+  <button class="secondary"
+    onclick="location.href='organisation.html'">
+    ← Retour aux tâches
+  </button>
+
+  <section class="card" style="margin-top:22px">
+
+    <h2 id="shopTitle">Chargement...</h2>
+
+    <p class="info">
+      Consultez la répartition des responsabilités
+      et les tâches réellement effectuées.
+    </p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>🔎 Consulter l'historique</h2>
+
+    <div class="filters">
+
+      <div>
+        <label for="taskFilter">Responsabilité</label>
+        <select id="taskFilter">
+          <option value="">Toutes les tâches</option>
+        </select>
+      </div>
+
+      <div>
+        <label for="periodFilter">Période</label>
+        <select id="periodFilter">
+          <option value="1">1 mois</option>
+          <option value="3">3 mois</option>
+          <option value="6" selected>6 mois</option>
+          <option value="12">12 mois</option>
+          <option value="all">Tout l'historique</option>
+        </select>
+      </div>
+
+    </div>
+
+    <p id="status" class="info" aria-live="polite">
+      Chargement...
+    </p>
+
+  </section>
+
+  <section class="card">
+
+    <h2>⚖️ Répartition par vendeur</h2>
+
+    <div class="table-wrap">
+
+      <table>
+        <thead>
+          <tr>
+            <th>Vendeur</th>
+            <th class="number">Attributions</th>
+            <th class="number">Réalisations</th>
+          </tr>
+        </thead>
+
+        <tbody id="historyBody"></tbody>
+      </table>
+
+    </div>
+
+    <p class="info">
+      Les attributions correspondent aux périodes
+      de responsabilité. Les réalisations correspondent
+      aux tâches effectivement validées.
+    </p>
+
+  </section>
+
+</main>
+
+<footer>
+  Designed & Developed by Jordi Meda<br>
+  <strong>Shop Organisation | The Power of Sales</strong>
+</footer>
+
+<script>
+
+const SUPABASE_URL =
+  "https://wzcogwoujqyiaqaoueto.supabase.co";
+
+const SUPABASE_KEY =
+  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+const shopId =
+  Number(sessionStorage.getItem("so_shop_id"));
+
+const shopName =
+  sessionStorage.getItem("so_shop_name");
+
+const $ = id => document.getElementById(id);
+
+let sellers = [];
+let tasks = [];
+let assignments = [];
+let completions = [];
+
+async function api(path) {
+
+  const response = await fetch(
+    SUPABASE_URL + "/rest/v1/" + path,
+    {
+      headers:{
+        apikey:SUPABASE_KEY
+      }
+    }
+  );
+
+  const data = await response.json();
+
+  if(!response.ok) {
+    throw new Error(
+      data.message || "Erreur Supabase"
+    );
+  }
+
+  return data;
+}
+
+// Pagination pour conserver l'historique
+// même après plusieurs mois d'utilisation.
+
+async function getAll(path) {
+
+  let results = [];
+  let offset = 0;
+  const size = 1000;
+
+  while(true) {
+
+    const separator = path.includes("?") ? "&" : "?";
+
+    const page = await api(
+      path + separator +
+      "limit=" + size +
+      "&offset=" + offset
+    );
+
+    results.push(...page);
+
+    if(page.length < size) break;
+
+    offset += size;
+
+  }
+
+  return results;
+}
+
+function belgiumToday() {
+
+  const parts = new Intl.DateTimeFormat(
+    "en-GB",
+    {
+      timeZone:"Europe/Brussels",
+      year:"numeric",
+      month:"2-digit",
+      day:"2-digit"
+    }
+  ).formatToParts(new Date());
+
+  const get = type =>
+    parts.find(p=>p.type===type).value;
+
+  return get("year") + "-" +
+    get("month") + "-" +
+    get("day");
+}
+
+function startDate() {
+
+  const period = $("periodFilter").value;
+
+  if(period==="all") return null;
+
+  const [year,month,day] =
+    belgiumToday().split("-").map(Number);
+
+  const date = new Date(
+    Date.UTC(year,month-1,day)
+  );
+
+  date.setUTCMonth(
+    date.getUTCMonth()-Number(period)
+  );
+
+  return date.toISOString().slice(0,10);
+}
+
+function renderHistory() {
+
+  const taskId = Number($("taskFilter").value);
+  const start = startDate();
+  const today = belgiumToday();
+
+  const tbody = $("historyBody");
+  tbody.replaceChildren();
+
+  const rows = sellers.map(seller=>{
+
+    const attributionCount =
+      assignments.filter(a=>{
+
+        if(a.seller_id!==seller.id) return false;
+
+        if(taskId && a.task_id!==taskId)
+          return false;
+
+        if(start && a.end_date<start)
+          return false;
+
+        if(a.start_date>today)
+          return false;
+
+        return true;
+
+      }).length;
+
+    const completionCount =
+      completions.filter(c=>{
+
+        if(c.completed_by!==seller.id)
+          return false;
+
+        if(taskId && c.task_id!==taskId)
+          return false;
+
+        if(start && c.scheduled_date<start)
+          return false;
+
+        if(c.scheduled_date>today)
+          return false;
+
+        return true;
+
+      }).length;
+
+    return {
+      name:seller.name,
+      attributionCount,
+      completionCount
+    };
+
+  });
+
+  rows.sort((a,b)=>
+    b.attributionCount-a.attributionCount ||
+    a.name.localeCompare(b.name,"fr")
+  );
+
+  rows.forEach(row=>{
+
+    const tr=document.createElement("tr");
+
+    const name=document.createElement("td");
+    name.textContent=row.name;
+
+    const assignmentsCell=document.createElement("td");
+    assignmentsCell.className="number";
+    assignmentsCell.textContent=row.attributionCount;
+
+    const completionsCell=document.createElement("td");
+    completionsCell.className="number";
+    completionsCell.textContent=row.completionCount;
+
+    tr.append(
+      name,
+      assignmentsCell,
+      completionsCell
+    );
+
+    tbody.appendChild(tr);
+
+  });
+
+  $("status").textContent =
+    "Historique actualisé.";
+
+}
+
+async function init() {
+
+  if(!Number.isInteger(shopId)||shopId<=0) {
+    $("shopTitle").textContent =
+      "Aucun shop sélectionné";
+
+    $("status").textContent =
+      "Retournez à l'accueil pour choisir votre shop.";
+
+    return;
+  }
+
+  $("shopTitle").textContent =
+    "🏬 " + (shopName || "Shop sélectionné");
+
+  try {
+
+    const [
+      sellerData,
+      taskData,
+      assignmentData,
+      completionData
+    ] = await Promise.all([
+
+      getAll(
+        `so_sellers?select=id,name,active`+
+        `&shop_id=eq.${shopId}`
+      ),
+
+      getAll(
+        `so_tasks?select=id,name`+
+        `&shop_id=eq.${shopId}`
+      ),
+
+      getAll(
+        "so_assignments?select="+
+        "task_id,seller_id,start_date,end_date,"+
+        "so_tasks!inner(shop_id)"+
+        `&so_tasks.shop_id=eq.${shopId}`+
+        "&order=start_date.asc"
+      ),
+
+      getAll(
+        "so_completions?select="+
+        "task_id,completed_by,scheduled_date,"+
+        "so_tasks!inner(shop_id)"+
+        `&so_tasks.shop_id=eq.${shopId}`+
+        "&order=scheduled_date.asc"
+      )
+
+    ]);
+
+    sellers=sellerData;
+    tasks=taskData;
+    assignments=assignmentData;
+    completions=completionData;
+
+    tasks.forEach(task=>{
+
+      const option=document.createElement("option");
+
+      option.value=task.id;
+      option.textContent=task.name;
+
+      $("taskFilter").appendChild(option);
+
+    });
+
+    renderHistory();
+
+  } catch(error) {
+
+    $("status").textContent =
+      "Erreur : " + error.message;
+
+  }
+
+}
+
+$("taskFilter").addEventListener(
+  "change",renderHistory
+);
+
+$("periodFilter").addEventListener(
+  "change",renderHistory
+);
+
+init();
+
+</script>
+
+</body>
+</html>
