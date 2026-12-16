@@ -108,6 +108,13 @@ header p {
  margin:0 0 32px;
 }
 
+.favorite-help {
+ text-align:center;
+ color:#91899b;
+ font-size:12px;
+ margin:-20px 0 25px;
+}
+
 .grid {
  display:grid;
  grid-template-columns:repeat(4,minmax(0,1fr));
@@ -142,7 +149,8 @@ header p {
 .card:focus-visible,
 .top-back-button:focus-visible,
 .salesbox-button:focus-visible,
-.back-button:focus-visible {
+.back-button:focus-visible,
+.favorite-button:focus-visible {
  outline:3px solid #a782ff;
  outline-offset:3px;
 }
@@ -164,6 +172,8 @@ header p {
  color:#9565ff;
  margin-top:15px;
 }
+
+/* DISTRICTS */
 
 #districtGrid .card {
  min-height:190px;
@@ -197,6 +207,88 @@ header p {
  background:#eeeaf3;
  color:#82798e;
 }
+
+/* CARTES SHOPS */
+
+.shop-wrapper {
+ position:relative;
+ min-width:0;
+ border:2px solid var(--border);
+ border-radius:18px;
+ background:white;
+ box-shadow:0 8px 22px rgba(50,25,100,.06);
+ transition:
+  transform .2s,
+  box-shadow .2s,
+  border-color .2s;
+}
+
+.shop-wrapper:hover {
+ transform:translateY(-5px);
+ box-shadow:0 14px 28px rgba(50,25,100,.13);
+}
+
+.shop-wrapper .card {
+ border:none;
+ border-radius:16px;
+ box-shadow:none;
+ background:transparent;
+}
+
+.shop-wrapper .card:hover {
+ transform:none;
+ box-shadow:none;
+}
+
+/* FAVORIS */
+
+.shop-wrapper.favorite {
+ border-color:#e5ad24;
+ background:#fffdf5;
+ box-shadow:0 8px 22px rgba(229,173,36,.13);
+}
+
+.shop-wrapper.favorite:hover {
+ border-color:#d49c12;
+ box-shadow:0 14px 28px rgba(229,173,36,.20);
+}
+
+.favorite-button {
+ position:absolute;
+ top:9px;
+ right:10px;
+ z-index:2;
+
+ display:flex;
+ align-items:center;
+ justify-content:center;
+
+ width:34px;
+ height:34px;
+
+ border:none;
+ border-radius:8px;
+ background:transparent;
+
+ color:#b8b0bf;
+ font-size:27px;
+ cursor:pointer;
+
+ transition:
+  transform .15s,
+  color .15s;
+}
+
+.favorite-button:hover {
+ transform:scale(1.15);
+ color:#e5ad24;
+}
+
+.favorite-button[aria-pressed="true"] {
+ color:#e5ad24;
+}
+
+/* NAVIGATION INTERNE */
 
 .back-button {
  border:none;
@@ -252,6 +344,8 @@ footer strong {
  color:var(--primary);
 }
 
+/* RESPONSIVE */
+
 @media(max-width:900px) {
  .grid {
   grid-template-columns:repeat(2,minmax(0,1fr));
@@ -296,6 +390,10 @@ footer strong {
  .section-description {
   font-size:15px;
  }
+
+ .favorite-help {
+  margin-top:-18px;
+ }
 }
 
 @media(max-width:360px) {
@@ -305,7 +403,9 @@ footer strong {
 }
 
 @media(prefers-reduced-motion:reduce) {
- .card {
+ .card,
+ .shop-wrapper,
+ .favorite-button {
   transition:none;
  }
 }
@@ -362,6 +462,10 @@ footer strong {
 
  <p class="section-description">
   Sélectionnez votre shop pour consulter son organisation.
+ </p>
+
+ <p class="favorite-help">
+  ☆ Clique sur une étoile pour ajouter un shop à tes favoris.
  </p>
 
  <div class="grid" id="shopGrid"></div>
@@ -426,11 +530,19 @@ footer strong {
 <script>
 "use strict";
 
+// ==========================================
+// CONFIGURATION SUPABASE
+// ==========================================
+
 const SUPABASE_URL =
  "https://wzcogwoujqyiaqaoueto.supabase.co";
 
 const SUPABASE_KEY =
  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+
+// ==========================================
+// ÉLÉMENTS DE LA PAGE
+// ==========================================
 
 const districtPage =
  document.getElementById("districtPage");
@@ -475,6 +587,86 @@ const districtNames = [
  "Bruxelles"
 ];
 
+// ==========================================
+// FAVORIS
+// ==========================================
+
+const FAVORITES_KEY =
+ "shop_organisation_favorites";
+
+let favorites = [];
+
+function loadFavorites() {
+
+ try {
+
+  const saved = JSON.parse(
+   localStorage.getItem(FAVORITES_KEY) || "[]"
+  );
+
+  if(Array.isArray(saved)) {
+   favorites = saved.filter(
+    id => Number.isSafeInteger(id) && id > 0
+   );
+  }
+
+ }catch(error) {
+
+  favorites = [];
+
+  console.warn(
+   "Impossible de charger les favoris :",
+   error
+  );
+
+ }
+
+}
+
+function saveFavorites() {
+
+ try {
+
+  localStorage.setItem(
+   FAVORITES_KEY,
+   JSON.stringify(favorites)
+  );
+
+ }catch(error) {
+
+  console.warn(
+   "Impossible de mémoriser les favoris :",
+   error
+  );
+
+ }
+
+}
+
+function toggleFavorite(shopId) {
+
+ if(favorites.includes(shopId)) {
+
+  favorites = favorites.filter(
+   id => id !== shopId
+  );
+
+ }else {
+
+  favorites.push(shopId);
+
+ }
+
+ saveFavorites();
+
+ renderShopCards();
+
+}
+
+// ==========================================
+// SUPABASE
+// ==========================================
+
 async function supabaseGet(table,query="") {
 
  const response = await fetch(
@@ -495,6 +687,10 @@ async function supabaseGet(table,query="") {
  return response.json();
 }
 
+// ==========================================
+// NAVIGATION
+// ==========================================
+
 function showPage(page) {
 
  districtPage.classList.add("hidden");
@@ -513,6 +709,10 @@ function showPage(page) {
   behavior:"smooth"
  });
 }
+
+// ==========================================
+// CRÉATION DES CARTES
+// ==========================================
 
 function createCard(icon,title,callback) {
 
@@ -541,6 +741,10 @@ function createCard(icon,title,callback) {
 
  return card;
 }
+
+// ==========================================
+// DISTRICTS
+// ==========================================
 
 async function loadDistricts() {
 
@@ -602,8 +806,8 @@ async function loadDistricts() {
   }else {
    status.textContent=
     name==="Wallonie 2"
-    ?"Indisponible temporairement"
-    :"Bientôt disponible";
+     ?"Indisponible temporairement"
+     :"Bientôt disponible";
 
    card.disabled=true;
   }
@@ -612,7 +816,116 @@ async function loadDistricts() {
   districtGrid.appendChild(card);
 
  });
+
 }
+
+// ==========================================
+// TRI DES SHOPS
+// ==========================================
+
+function sortShops(shops) {
+
+ return [...shops].sort((a,b)=>{
+
+  const favoriteA=favorites.includes(a.id);
+  const favoriteB=favorites.includes(b.id);
+
+  if(favoriteA && !favoriteB)return -1;
+  if(!favoriteA && favoriteB)return 1;
+
+  if(a.name==="Flying")return 1;
+  if(b.name==="Flying")return -1;
+
+  return a.name.localeCompare(b.name,"fr",{
+   sensitivity:"base"
+  });
+
+ });
+
+}
+
+// ==========================================
+// AFFICHAGE DES SHOPS
+// ==========================================
+
+let currentShops = [];
+
+function renderShopCards() {
+
+ shopGrid.replaceChildren();
+
+ const sortedShops=sortShops(currentShops);
+
+ sortedShops.forEach(shop=>{
+
+  const icon=
+   shop.name.toLowerCase().includes("flying")
+    ?"✈️":"🏬";
+
+  const isFavorite=favorites.includes(shop.id);
+
+  // Carte extérieure.
+
+  const wrapper=document.createElement("div");
+
+  wrapper.className="shop-wrapper";
+
+  if(isFavorite) {
+   wrapper.classList.add("favorite");
+  }
+
+  // Bouton ouvrant le shop.
+
+  const card=createCard(
+   icon,
+   shop.name,
+   ()=>openShop(shop)
+  );
+
+  // Étoile indépendante du bouton shop.
+
+  const favoriteButton=
+   document.createElement("button");
+
+  favoriteButton.type="button";
+  favoriteButton.className="favorite-button";
+
+  favoriteButton.textContent=
+   isFavorite?"★":"☆";
+
+  favoriteButton.setAttribute(
+   "aria-pressed",
+   String(isFavorite)
+  );
+
+  favoriteButton.setAttribute(
+   "aria-label",
+   isFavorite
+    ?"Retirer "+shop.name+" des favoris"
+    :"Ajouter "+shop.name+" aux favoris"
+  );
+
+  favoriteButton.title=
+   isFavorite
+    ?"Retirer des favoris"
+    :"Ajouter aux favoris";
+
+  favoriteButton.addEventListener(
+   "click",
+   ()=>toggleFavorite(shop.id)
+  );
+
+  wrapper.append(card,favoriteButton);
+
+  shopGrid.appendChild(wrapper);
+
+ });
+
+}
+
+// ==========================================
+// OUVERTURE D'UN DISTRICT
+// ==========================================
 
 async function openDistrict(district) {
 
@@ -638,36 +951,13 @@ async function openDistrict(district) {
    selectedDistrict.id!==district.id
   )return;
 
-  shops.sort((a,b)=>{
-
-   if(a.name==="Flying")return 1;
-   if(b.name==="Flying")return -1;
-
-   return a.name.localeCompare(b.name,"fr",{
-    sensitivity:"base"
-   });
-
-  });
+  currentShops=shops;
 
   shopMessage.textContent=shops.length
    ?""
    :"Aucun shop disponible pour ce district.";
 
-  shops.forEach(shop=>{
-
-   const icon=
-    shop.name.toLowerCase().includes("flying")
-    ?"✈️":"🏬";
-
-   const card=createCard(
-    icon,
-    shop.name,
-    ()=>openShop(shop)
-   );
-
-   shopGrid.appendChild(card);
-
-  });
+  renderShopCards();
 
  }catch(error) {
 
@@ -677,7 +967,12 @@ async function openDistrict(district) {
    "Impossible de charger les shops.";
 
  }
+
 }
+
+// ==========================================
+// OUVERTURE D'UN SHOP
+// ==========================================
 
 function openShop(shop) {
 
@@ -686,6 +981,10 @@ function openShop(shop) {
 
  window.location.href="organisation.html";
 }
+
+// ==========================================
+// BOUTONS RETOUR
+// ==========================================
 
 topBackDistricts.addEventListener("click",()=>{
 
@@ -705,7 +1004,13 @@ document.getElementById("backShops")
 
  });
 
+// ==========================================
+// INITIALISATION
+// ==========================================
+
 async function initNavigation() {
+
+ loadFavorites();
 
  await loadDistricts();
 
@@ -760,6 +1065,7 @@ async function initNavigation() {
 }
 
 initNavigation();
+
 </script>
 
 </body>
