@@ -160,7 +160,101 @@ tr:hover {
 }
 
 .hidden {
- display:none;
+ display:none !important;
+}
+
+/* Nombres cliquables */
+
+.count-button {
+ background:transparent;
+ color:var(--primary);
+ border:0;
+ padding:7px 12px;
+ font-size:16px;
+ font-weight:bold;
+ text-decoration:underline;
+ text-underline-offset:4px;
+ cursor:pointer;
+}
+
+.count-button:hover {
+ background:#eee7ff;
+}
+
+.count-button:disabled {
+ color:#aaa;
+ text-decoration:none;
+ cursor:default;
+ background:transparent;
+}
+
+.summary-box .count-button {
+ font-size:30px;
+ padding:0;
+ margin-bottom:8px;
+}
+
+/* Fenêtre de détail */
+
+.modal {
+ position:fixed;
+ inset:0;
+ background:rgba(25,15,55,.65);
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ padding:20px;
+ z-index:1000;
+}
+
+.modal-content {
+ background:white;
+ border-radius:18px;
+ padding:25px;
+ width:100%;
+ max-width:600px;
+ max-height:85vh;
+ overflow-y:auto;
+ box-shadow:0 15px 45px rgba(0,0,0,.2);
+}
+
+.modal-header {
+ display:flex;
+ align-items:flex-start;
+ justify-content:space-between;
+ gap:15px;
+}
+
+.modal-header h2 {
+ margin:0;
+}
+
+.close-button {
+ background:#ece5fc;
+ color:var(--primary);
+ font-size:20px;
+ padding:7px 13px;
+}
+
+.detail-list {
+ list-style:none;
+ padding:0;
+ margin:20px 0 0;
+}
+
+.detail-list li {
+ padding:14px;
+ border-bottom:1px solid var(--border);
+ line-height:1.6;
+}
+
+.detail-list li:nth-child(odd) {
+ background:#faf8ff;
+}
+
+.detail-date {
+ font-weight:bold;
+ color:var(--primary);
 }
 
 footer {
@@ -181,6 +275,7 @@ footer strong {
  .filters {grid-template-columns:1fr;}
  .summary {grid-template-columns:1fr 1fr;}
  th,td {padding:11px 8px;font-size:13px;}
+ .modal-content {padding:18px;}
 }
 </style>
 </head>
@@ -270,6 +365,7 @@ footer strong {
  </div>
 
  <p class="info">
+ Cliquez sur un nombre pour consulter les dates.
  Les attributions correspondent aux périodes
  de responsabilité. Les réalisations correspondent
  aux tâches effectivement validées.
@@ -284,12 +380,20 @@ footer strong {
  <div class="summary">
 
   <div class="summary-box">
-   <strong id="totalAssignments">0</strong>
+   <button type="button"
+    class="count-button"
+    id="totalAssignments"
+    disabled>0</button>
+   <br>
    <span>Attributions</span>
   </div>
 
   <div class="summary-box">
-   <strong id="totalCompletions">0</strong>
+   <button type="button"
+    class="count-button"
+    id="totalCompletions"
+    disabled>0</button>
+   <br>
    <span>Réalisations</span>
   </div>
 
@@ -314,13 +418,44 @@ footer strong {
  </div>
 
  <p class="info">
- Les chiffres tiennent compte de la période
- et de la responsabilité sélectionnées.
+ Cliquez sur un nombre pour afficher les dates
+ correspondantes. Les filtres restent actifs.
  </p>
 
 </section>
 
 </main>
+
+<!-- Fenêtre de détail -->
+
+<div id="detailModal"
+ class="modal hidden"
+ role="dialog"
+ aria-modal="true"
+ aria-labelledby="modalTitle">
+
+ <div class="modal-content">
+
+  <div class="modal-header">
+
+   <h2 id="modalTitle">Détail</h2>
+
+   <button type="button"
+    class="close-button"
+    id="closeModal"
+    aria-label="Fermer">
+    ✕
+   </button>
+
+  </div>
+
+  <p id="modalSubtitle" class="info"></p>
+
+  <ul id="detailList" class="detail-list"></ul>
+
+ </div>
+
+</div>
 
 <footer>
  Designed & Developed by Jordi Meda<br>
@@ -349,6 +484,7 @@ let assignments = [];
 let completions = [];
 
 let dataLoaded = false;
+let lastFocusedElement = null;
 
 async function api(path) {
 
@@ -372,7 +508,7 @@ async function api(path) {
  return data;
 }
 
-// Pagination pour conserver tout l'historique.
+// Pagination de l'historique.
 
 async function getAll(path) {
 
@@ -400,6 +536,8 @@ async function getAll(path) {
 
  return results;
 }
+
+// Date belge.
 
 function belgiumToday() {
 
@@ -441,13 +579,42 @@ function startDate() {
  return date.toISOString().slice(0,10);
 }
 
-// Comparaison robuste des identifiants.
-
 function sameId(a,b) {
  return Number(a)===Number(b);
 }
 
-// Vérifie les filtres de période.
+function formatDate(value) {
+
+ if(!value) return "Date non renseignée";
+
+ const date = String(value).slice(0,10);
+ const parts = date.split("-");
+
+ if(parts.length!==3)
+  return String(value);
+
+ return parts[2]+"/"+parts[1]+"/"+parts[0];
+}
+
+function sellerName(id) {
+
+ const seller = sellers.find(s=>
+  sameId(s.id,id)
+ );
+
+ return seller ? seller.name : "Vendeur inconnu";
+}
+
+function taskName(id) {
+
+ const task = tasks.find(t=>
+  sameId(t.id,id)
+ );
+
+ return task ? task.name : "Responsabilité inconnue";
+}
+
+// Filtres communs.
 
 function validAssignment(a,start,today) {
 
@@ -475,14 +642,18 @@ function validCompletion(c,start,today) {
  return true;
 }
 
-// Calcule les statistiques d'un vendeur.
+// Récupère les lignes correspondant aux filtres.
 
-function sellerStats(sellerId,taskId,start,today) {
+function filteredRecords(type,sellerId,taskId) {
 
- const attributionCount =
-  assignments.filter(a=>{
+ const start = startDate();
+ const today = belgiumToday();
 
-   if(!sameId(a.seller_id,sellerId))
+ if(type==="assignments") {
+
+  return assignments.filter(a=>{
+
+   if(sellerId && !sameId(a.seller_id,sellerId))
     return false;
 
    if(taskId && !sameId(a.task_id,taskId))
@@ -490,47 +661,89 @@ function sellerStats(sellerId,taskId,start,today) {
 
    return validAssignment(a,start,today);
 
-  }).length;
+  });
 
- const completionCount =
-  completions.filter(c=>{
+ }
 
-   if(!sameId(c.completed_by,sellerId))
-    return false;
+ return completions.filter(c=>{
 
-   if(taskId && !sameId(c.task_id,taskId))
-    return false;
+  if(sellerId && !sameId(c.completed_by,sellerId))
+   return false;
 
-   return validCompletion(c,start,today);
+  if(taskId && !sameId(c.task_id,taskId))
+   return false;
 
-  }).length;
+  return validCompletion(c,start,today);
+
+ });
+
+}
+
+function sellerStats(sellerId,taskId) {
 
  return {
-  attributionCount,
-  completionCount
+  attributionCount:
+   filteredRecords(
+    "assignments",sellerId,taskId
+   ).length,
+
+  completionCount:
+   filteredRecords(
+    "completions",sellerId,taskId
+   ).length
  };
 
 }
 
-// Affichage global.
+// Crée un nombre cliquable.
 
-function renderGlobal(taskId,start,today) {
+function createCountButton(
+ count,type,sellerId,taskId
+) {
 
- const tbody = $("historyBody");
- tbody.replaceChildren();
+ const button=document.createElement("button");
 
- const rows = sellers.map(seller=>{
+ button.type="button";
+ button.className="count-button";
+ button.textContent=count;
+ button.disabled=count===0;
 
-  const stats = sellerStats(
-   seller.id,
-   taskId,
-   start,
-   today
+ if(count>0) {
+
+  button.title="Voir les dates";
+
+  button.setAttribute(
+   "aria-label",
+   "Voir les dates : "+count+
+   (type==="assignments"
+    ? " attributions"
+    : " réalisations")
   );
 
+  button.addEventListener("click",()=>{
+
+   showDetails(type,sellerId,taskId);
+
+  });
+
+ }
+
+ return button;
+}
+
+// Vue globale.
+
+function renderGlobal(taskId) {
+
+ const tbody=$("historyBody");
+ tbody.replaceChildren();
+
+ const rows=sellers.map(seller=>{
+
   return {
+   id:seller.id,
    name:seller.name,
-   ...stats
+   ...sellerStats(seller.id,taskId)
   };
 
  });
@@ -549,11 +762,27 @@ function renderGlobal(taskId,start,today) {
 
   const assignmentsCell=document.createElement("td");
   assignmentsCell.className="number";
-  assignmentsCell.textContent=row.attributionCount;
+
+  assignmentsCell.appendChild(
+   createCountButton(
+    row.attributionCount,
+    "assignments",
+    row.id,
+    taskId
+   )
+  );
 
   const completionsCell=document.createElement("td");
   completionsCell.className="number";
-  completionsCell.textContent=row.completionCount;
+
+  completionsCell.appendChild(
+   createCountButton(
+    row.completionCount,
+    "completions",
+    row.id,
+    taskId
+   )
+  );
 
   tr.append(
    name,
@@ -567,51 +796,49 @@ function renderGlobal(taskId,start,today) {
 
 }
 
-// Affichage individuel.
+// Vue individuelle.
 
-function renderSeller(sellerId,taskId,start,today) {
+function renderSeller(sellerId,taskId) {
 
- const seller = sellers.find(s=>
+ const seller=sellers.find(s=>
   sameId(s.id,sellerId)
  );
 
  if(!seller) return;
 
  $("sellerTitle").textContent =
-  "👤 Historique de " + seller.name;
+  "👤 Historique de "+seller.name;
 
- const totals = sellerStats(
-  sellerId,
-  taskId,
-  start,
-  today
- );
+ const totals=sellerStats(sellerId,taskId);
 
- $("totalAssignments").textContent =
+ const totalAssignments=$("totalAssignments");
+ const totalCompletions=$("totalCompletions");
+
+ totalAssignments.textContent=
   totals.attributionCount;
 
- $("totalCompletions").textContent =
+ totalCompletions.textContent=
   totals.completionCount;
 
- const tbody = $("sellerHistoryBody");
+ totalAssignments.disabled=
+  totals.attributionCount===0;
+
+ totalCompletions.disabled=
+  totals.completionCount===0;
+
+ const tbody=$("sellerHistoryBody");
  tbody.replaceChildren();
 
- const selectedTasks = taskId
+ const selectedTasks=taskId
   ? tasks.filter(t=>sameId(t.id,taskId))
   : tasks;
 
- const rows = selectedTasks.map(task=>{
-
-  const stats = sellerStats(
-   sellerId,
-   task.id,
-   start,
-   today
-  );
+ const rows=selectedTasks.map(task=>{
 
   return {
+   id:task.id,
    name:task.name,
-   ...stats
+   ...sellerStats(sellerId,task.id)
   };
 
  });
@@ -631,11 +858,27 @@ function renderSeller(sellerId,taskId,start,today) {
 
   const assignmentsCell=document.createElement("td");
   assignmentsCell.className="number";
-  assignmentsCell.textContent=row.attributionCount;
+
+  assignmentsCell.appendChild(
+   createCountButton(
+    row.attributionCount,
+    "assignments",
+    sellerId,
+    row.id
+   )
+  );
 
   const completionsCell=document.createElement("td");
   completionsCell.className="number";
-  completionsCell.textContent=row.completionCount;
+
+  completionsCell.appendChild(
+   createCountButton(
+    row.completionCount,
+    "completions",
+    sellerId,
+    row.id
+   )
+  );
 
   tr.append(
    name,
@@ -663,35 +906,135 @@ function renderSeller(sellerId,taskId,start,today) {
 
 }
 
-// Affichage selon le vendeur sélectionné.
+// Fenêtre de détail des dates.
+
+function showDetails(type,sellerId,taskId) {
+
+ const records=filteredRecords(
+  type,sellerId,taskId
+ );
+
+ const isAssignment=type==="assignments";
+
+ const title=isAssignment
+  ? "📅 Détail des attributions"
+  : "✅ Détail des réalisations";
+
+ $("modalTitle").textContent=title;
+
+ const seller=sellerName(sellerId);
+
+ const responsibility=taskId
+  ? taskName(taskId)
+  : "Toutes les responsabilités";
+
+ $("modalSubtitle").textContent=
+  seller+" | "+responsibility+
+  " | "+records.length+
+  (isAssignment
+   ? " attribution(s)"
+   : " réalisation(s)");
+
+ const list=$("detailList");
+ list.replaceChildren();
+
+ const sorted=[...records].sort((a,b)=>{
+
+  const dateA=isAssignment
+   ? a.start_date
+   : a.scheduled_date;
+
+  const dateB=isAssignment
+   ? b.start_date
+   : b.scheduled_date;
+
+  return String(dateB||"").localeCompare(
+   String(dateA||"")
+  );
+
+ });
+
+ sorted.forEach(record=>{
+
+  const li=document.createElement("li");
+
+  const date=document.createElement("div");
+  date.className="detail-date";
+
+  if(isAssignment) {
+
+   date.textContent=
+    "Du "+formatDate(record.start_date)+
+    " au "+
+    (record.end_date
+     ? formatDate(record.end_date)
+     : "présent");
+
+  } else {
+
+   date.textContent=
+    formatDate(record.scheduled_date);
+
+  }
+
+  const detail=document.createElement("div");
+  detail.className="info";
+
+  detail.textContent=
+   taskName(record.task_id);
+
+  li.append(date,detail);
+  list.appendChild(li);
+
+ });
+
+ lastFocusedElement=document.activeElement;
+
+ $("detailModal").classList.remove("hidden");
+
+ $("closeModal").focus();
+
+}
+
+function closeDetails() {
+
+ $("detailModal").classList.add("hidden");
+
+ if(lastFocusedElement &&
+    typeof lastFocusedElement.focus==="function") {
+
+  lastFocusedElement.focus();
+
+ }
+
+}
+
+// Affichage principal.
 
 function renderHistory() {
 
  if(!dataLoaded) return;
 
- const sellerId = Number($("sellerFilter").value);
- const taskId = Number($("taskFilter").value);
-
- const start = startDate();
- const today = belgiumToday();
+ const sellerId=Number($("sellerFilter").value);
+ const taskId=Number($("taskFilter").value);
 
  if(!sellerId) {
 
   $("globalSection").classList.remove("hidden");
   $("sellerSection").classList.add("hidden");
 
-  renderGlobal(taskId,start,today);
+  renderGlobal(taskId);
 
  } else {
 
   $("globalSection").classList.add("hidden");
   $("sellerSection").classList.remove("hidden");
 
-  renderSeller(sellerId,taskId,start,today);
+  renderSeller(sellerId,taskId);
 
  }
 
- $("status").textContent =
+ $("status").textContent=
   "Historique actualisé.";
 
 }
@@ -702,17 +1045,17 @@ async function init() {
 
  if(!Number.isInteger(shopId)||shopId<=0) {
 
-  $("shopTitle").textContent =
+  $("shopTitle").textContent=
    "Aucun shop sélectionné";
 
-  $("status").textContent =
+  $("status").textContent=
    "Retournez à l'accueil pour choisir votre shop.";
 
   return;
  }
 
- $("shopTitle").textContent =
-  "🏬 " + (shopName || "Shop sélectionné");
+ $("shopTitle").textContent=
+  "🏬 "+(shopName||"Shop sélectionné");
 
  try {
 
@@ -721,7 +1064,7 @@ async function init() {
    taskData,
    assignmentData,
    completionData
-  ] = await Promise.all([
+  ]=await Promise.all([
 
    getAll(
     `so_sellers?select=id,name,active`+
@@ -786,14 +1129,14 @@ async function init() {
 
  } catch(error) {
 
-  $("status").textContent =
-   "Erreur : " + error.message;
+  $("status").textContent=
+   "Erreur : "+error.message;
 
  }
 
 }
 
-// Événements des filtres.
+// Événements.
 
 $("sellerFilter").addEventListener(
  "change",renderHistory
@@ -806,6 +1149,54 @@ $("taskFilter").addEventListener(
 $("periodFilter").addEventListener(
  "change",renderHistory
 );
+
+$("totalAssignments").addEventListener(
+ "click",()=>{
+
+  showDetails(
+   "assignments",
+   Number($("sellerFilter").value),
+   Number($("taskFilter").value)
+  );
+
+ }
+);
+
+$("totalCompletions").addEventListener(
+ "click",()=>{
+
+  showDetails(
+   "completions",
+   Number($("sellerFilter").value),
+   Number($("taskFilter").value)
+  );
+
+ }
+);
+
+$("closeModal").addEventListener(
+ "click",closeDetails
+);
+
+$("detailModal").addEventListener(
+ "click",event=>{
+
+  if(event.target===$("detailModal"))
+   closeDetails();
+
+ }
+);
+
+document.addEventListener("keydown",event=>{
+
+ if(event.key==="Escape" &&
+    !$("detailModal").classList.contains("hidden")) {
+
+  closeDetails();
+
+ }
+
+});
 
 init();
 
