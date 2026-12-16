@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="fr">
 <head>
-  <link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon.png">
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 
@@ -9,146 +9,178 @@
 
 <style>
 :root {
-  --primary:#5325b5;
-  --background:#f5f3fb;
-  --text:#211447;
-  --muted:#77718a;
-  --border:#e9e4f3;
+ --primary:#5325b5;
+ --background:#f5f3fb;
+ --text:#211447;
+ --muted:#77718a;
+ --border:#e9e4f3;
 }
 
 * { box-sizing:border-box; }
 
 body {
-  margin:0;
-  font-family:Arial,Helvetica,sans-serif;
-  background:var(--background);
-  color:var(--text);
+ margin:0;
+ font-family:Arial,Helvetica,sans-serif;
+ background:var(--background);
+ color:var(--text);
 }
 
 header {
-  background:linear-gradient(110deg,#432096,#6739cc);
-  color:white;
-  text-align:center;
-  padding:38px 20px;
+ background:linear-gradient(110deg,#432096,#6739cc);
+ color:white;
+ text-align:center;
+ padding:38px 20px;
 }
 
 header h1 {
-  margin:0;
-  font-size:30px;
+ margin:0;
+ font-size:30px;
 }
 
 header p {
-  margin:10px 0 0;
+ margin:10px 0 0;
 }
 
 main {
-  max-width:1050px;
-  margin:30px auto;
-  padding:0 18px;
+ max-width:1050px;
+ margin:30px auto;
+ padding:0 18px;
 }
 
 .card {
-  background:white;
-  border:1px solid var(--border);
-  border-radius:18px;
-  padding:25px;
-  margin-bottom:22px;
-  box-shadow:0 8px 22px rgba(50,25,100,.05);
+ background:white;
+ border:1px solid var(--border);
+ border-radius:18px;
+ padding:25px;
+ margin-bottom:22px;
+ box-shadow:0 8px 22px rgba(50,25,100,.05);
 }
 
 h2 {
-  color:var(--primary);
-  margin-top:0;
+ color:var(--primary);
+ margin-top:0;
 }
 
 button {
-  border:0;
-  border-radius:10px;
-  padding:12px 18px;
-  background:var(--primary);
-  color:white;
-  font-weight:bold;
-  cursor:pointer;
+ border:0;
+ border-radius:10px;
+ padding:12px 18px;
+ background:var(--primary);
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
 }
 
 .secondary {
-  background:#ece5fc;
-  color:var(--primary);
+ background:#ece5fc;
+ color:var(--primary);
 }
 
 select {
-  width:100%;
-  padding:13px;
-  border:1px solid var(--border);
-  border-radius:10px;
-  font:inherit;
-  background:white;
+ width:100%;
+ padding:13px;
+ border:1px solid var(--border);
+ border-radius:10px;
+ font:inherit;
+ background:white;
 }
 
 label {
-  display:block;
-  font-weight:bold;
-  margin:15px 0 8px;
+ display:block;
+ font-weight:bold;
+ margin:15px 0 8px;
 }
 
 .filters {
-  display:grid;
-  grid-template-columns:1fr 1fr;
-  gap:20px;
+ display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:20px;
 }
 
 .table-wrap {
-  overflow-x:auto;
+ overflow-x:auto;
 }
 
 table {
-  width:100%;
-  border-collapse:collapse;
-  margin-top:18px;
+ width:100%;
+ border-collapse:collapse;
+ margin-top:18px;
 }
 
 th,td {
-  padding:15px;
-  text-align:left;
-  border-bottom:1px solid var(--border);
+ padding:15px;
+ text-align:left;
+ border-bottom:1px solid var(--border);
 }
 
 th {
-  background:#f0eafb;
-  color:var(--primary);
+ background:#f0eafb;
+ color:var(--primary);
 }
 
 tr:hover {
-  background:#faf8ff;
+ background:#faf8ff;
 }
 
 .number {
-  text-align:center;
-  font-weight:bold;
+ text-align:center;
+ font-weight:bold;
 }
 
 .info {
-  color:var(--muted);
-  line-height:1.6;
+ color:var(--muted);
+ line-height:1.6;
+}
+
+.summary {
+ display:grid;
+ grid-template-columns:repeat(2,1fr);
+ gap:15px;
+ margin:20px 0;
+}
+
+.summary-box {
+ background:#f5f0ff;
+ border:1px solid var(--border);
+ border-radius:14px;
+ padding:20px;
+ text-align:center;
+}
+
+.summary-box strong {
+ display:block;
+ font-size:30px;
+ color:var(--primary);
+ margin-bottom:8px;
+}
+
+.summary-box span {
+ color:var(--muted);
+ font-size:14px;
+}
+
+.hidden {
+ display:none;
 }
 
 footer {
-  text-align:center;
-  color:var(--muted);
-  padding:30px 15px;
-  font-size:13px;
-  line-height:1.9;
+ text-align:center;
+ color:var(--muted);
+ padding:30px 15px;
+ font-size:13px;
+ line-height:1.9;
 }
 
 footer strong {
-  color:var(--primary);
+ color:var(--primary);
 }
 
 @media(max-width:600px) {
-  header h1 {font-size:24px;}
-  .card {padding:18px;}
-  .filters {grid-template-columns:1fr;}
-  th,td {padding:11px 8px;font-size:13px;}
+ header h1 {font-size:24px;}
+ .card {padding:18px;}
+ .filters {grid-template-columns:1fr;}
+ .summary {grid-template-columns:1fr 1fr;}
+ th,td {padding:11px 8px;font-size:13px;}
 }
 </style>
 </head>
@@ -156,108 +188,158 @@ footer strong {
 <body>
 
 <header>
-  <h1>🏪 Shop Organisation 🏪</h1>
-  <p>Historique & Équité</p>
+ <h1>🏪 Shop Organisation 🏪</h1>
+ <p>Historique & Équité</p>
 </header>
 
 <main>
 
-  <button class="secondary"
-    onclick="location.href='organisation.html'">
-    ← Retour aux tâches
-  </button>
+<button class="secondary"
+ onclick="location.href='organisation.html'">
+ ← Retour aux tâches
+</button>
 
-  <section class="card" style="margin-top:22px">
+<section class="card" style="margin-top:22px">
 
-    <h2 id="shopTitle">Chargement...</h2>
+ <h2 id="shopTitle">Chargement...</h2>
 
-    <p class="info">
-      Consultez la répartition des responsabilités
-      et les tâches réellement effectuées.
-    </p>
+ <p class="info">
+ Consultez la répartition des responsabilités
+ et les tâches réellement effectuées.
+ </p>
 
-  </section>
+</section>
 
-  <section class="card">
+<section class="card">
 
-    <h2>🔎 Consulter l'historique</h2>
+ <h2>🔎 Consulter l'historique</h2>
 
-    <div class="filters">
+ <div class="filters">
 
-      <div>
-        <label for="taskFilter">Responsabilité</label>
-        <select id="taskFilter">
-          <option value="">Toutes les tâches</option>
-        </select>
-      </div>
+  <div>
+   <label for="sellerFilter">Vendeur</label>
+   <select id="sellerFilter">
+    <option value="">Tout le monde</option>
+   </select>
+  </div>
 
-      <div>
-        <label for="periodFilter">Période</label>
-        <select id="periodFilter">
-          <option value="1">1 mois</option>
-          <option value="3">3 mois</option>
-          <option value="6" selected>6 mois</option>
-          <option value="12">12 mois</option>
-          <option value="all">Tout l'historique</option>
-        </select>
-      </div>
+  <div>
+   <label for="taskFilter">Responsabilité</label>
+   <select id="taskFilter">
+    <option value="">Toutes les tâches</option>
+   </select>
+  </div>
 
-    </div>
+  <div>
+   <label for="periodFilter">Période</label>
+   <select id="periodFilter">
+    <option value="1">1 mois</option>
+    <option value="3">3 mois</option>
+    <option value="6" selected>6 mois</option>
+    <option value="12">12 mois</option>
+    <option value="all">Tout l'historique</option>
+   </select>
+  </div>
 
-    <p id="status" class="info" aria-live="polite">
-      Chargement...
-    </p>
+ </div>
 
-  </section>
+ <p id="status" class="info" aria-live="polite">
+ Chargement...
+ </p>
 
-  <section class="card">
+</section>
 
-    <h2>⚖️ Répartition par vendeur</h2>
+<section class="card" id="globalSection">
 
-    <div class="table-wrap">
+ <h2>⚖️ Répartition par vendeur</h2>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Vendeur</th>
-            <th class="number">Attributions</th>
-            <th class="number">Réalisations</th>
-          </tr>
-        </thead>
+ <div class="table-wrap">
 
-        <tbody id="historyBody"></tbody>
-      </table>
+  <table>
+   <thead>
+    <tr>
+     <th>Vendeur</th>
+     <th class="number">Attributions</th>
+     <th class="number">Réalisations</th>
+    </tr>
+   </thead>
 
-    </div>
+   <tbody id="historyBody"></tbody>
+  </table>
 
-    <p class="info">
-      Les attributions correspondent aux périodes
-      de responsabilité. Les réalisations correspondent
-      aux tâches effectivement validées.
-    </p>
+ </div>
 
-  </section>
+ <p class="info">
+ Les attributions correspondent aux périodes
+ de responsabilité. Les réalisations correspondent
+ aux tâches effectivement validées.
+ </p>
+
+</section>
+
+<section class="card hidden" id="sellerSection">
+
+ <h2 id="sellerTitle">Historique du vendeur</h2>
+
+ <div class="summary">
+
+  <div class="summary-box">
+   <strong id="totalAssignments">0</strong>
+   <span>Attributions</span>
+  </div>
+
+  <div class="summary-box">
+   <strong id="totalCompletions">0</strong>
+   <span>Réalisations</span>
+  </div>
+
+ </div>
+
+ <h2>📋 Détail par responsabilité</h2>
+
+ <div class="table-wrap">
+
+  <table>
+   <thead>
+    <tr>
+     <th>Responsabilité</th>
+     <th class="number">Attributions</th>
+     <th class="number">Réalisations</th>
+    </tr>
+   </thead>
+
+   <tbody id="sellerHistoryBody"></tbody>
+  </table>
+
+ </div>
+
+ <p class="info">
+ Les chiffres tiennent compte de la période
+ et de la responsabilité sélectionnées.
+ </p>
+
+</section>
 
 </main>
 
 <footer>
-  Designed & Developed by Jordi Meda<br>
-  <strong>Shop Organisation | The Power of Sales</strong>
+ Designed & Developed by Jordi Meda<br>
+ <strong>Shop Organisation | The Power of Sales</strong>
 </footer>
 
 <script>
 
 const SUPABASE_URL =
-  "https://wzcogwoujqyiaqaoueto.supabase.co";
+ "https://wzcogwoujqyiaqaoueto.supabase.co";
 
 const SUPABASE_KEY =
-  "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
+ "sb_publishable__3FVmb0NW3Anfy22s2eldw_0uVemVzK";
 
 const shopId =
-  Number(sessionStorage.getItem("so_shop_id"));
+ Number(sessionStorage.getItem("so_shop_id"));
 
 const shopName =
-  sessionStorage.getItem("so_shop_name");
+ sessionStorage.getItem("so_shop_name");
 
 const $ = id => document.getElementById(id);
 
@@ -266,274 +348,463 @@ let tasks = [];
 let assignments = [];
 let completions = [];
 
+let dataLoaded = false;
+
 async function api(path) {
 
-  const response = await fetch(
-    SUPABASE_URL + "/rest/v1/" + path,
-    {
-      headers:{
-        apikey:SUPABASE_KEY
-      }
-    }
-  );
-
-  const data = await response.json();
-
-  if(!response.ok) {
-    throw new Error(
-      data.message || "Erreur Supabase"
-    );
+ const response = await fetch(
+  SUPABASE_URL + "/rest/v1/" + path,
+  {
+   headers:{
+    apikey:SUPABASE_KEY
+   }
   }
+ );
 
-  return data;
+ const data = await response.json();
+
+ if(!response.ok) {
+  throw new Error(
+   data.message || "Erreur Supabase"
+  );
+ }
+
+ return data;
 }
 
-// Pagination pour conserver l'historique
-// même après plusieurs mois d'utilisation.
+// Pagination pour conserver tout l'historique.
 
 async function getAll(path) {
 
-  let results = [];
-  let offset = 0;
-  const size = 1000;
+ let results = [];
+ let offset = 0;
+ const size = 1000;
 
-  while(true) {
+ while(true) {
 
-    const separator = path.includes("?") ? "&" : "?";
+  const separator = path.includes("?") ? "&" : "?";
 
-    const page = await api(
-      path + separator +
-      "limit=" + size +
-      "&offset=" + offset
-    );
+  const page = await api(
+   path + separator +
+   "limit=" + size +
+   "&offset=" + offset
+  );
 
-    results.push(...page);
+  results.push(...page);
 
-    if(page.length < size) break;
+  if(page.length < size) break;
 
-    offset += size;
+  offset += size;
 
-  }
+ }
 
-  return results;
+ return results;
 }
 
 function belgiumToday() {
 
-  const parts = new Intl.DateTimeFormat(
-    "en-GB",
-    {
-      timeZone:"Europe/Brussels",
-      year:"numeric",
-      month:"2-digit",
-      day:"2-digit"
-    }
-  ).formatToParts(new Date());
+ const parts = new Intl.DateTimeFormat(
+  "en-GB",
+  {
+   timeZone:"Europe/Brussels",
+   year:"numeric",
+   month:"2-digit",
+   day:"2-digit"
+  }
+ ).formatToParts(new Date());
 
-  const get = type =>
-    parts.find(p=>p.type===type).value;
+ const get = type =>
+  parts.find(p=>p.type===type).value;
 
-  return get("year") + "-" +
-    get("month") + "-" +
-    get("day");
+ return get("year") + "-" +
+  get("month") + "-" +
+  get("day");
 }
 
 function startDate() {
 
-  const period = $("periodFilter").value;
+ const period = $("periodFilter").value;
 
-  if(period==="all") return null;
+ if(period==="all") return null;
 
-  const [year,month,day] =
-    belgiumToday().split("-").map(Number);
+ const [year,month,day] =
+  belgiumToday().split("-").map(Number);
 
-  const date = new Date(
-    Date.UTC(year,month-1,day)
-  );
+ const date = new Date(
+  Date.UTC(year,month-1,day)
+ );
 
-  date.setUTCMonth(
-    date.getUTCMonth()-Number(period)
-  );
+ date.setUTCMonth(
+  date.getUTCMonth()-Number(period)
+ );
 
-  return date.toISOString().slice(0,10);
+ return date.toISOString().slice(0,10);
 }
+
+// Comparaison robuste des identifiants.
+
+function sameId(a,b) {
+ return Number(a)===Number(b);
+}
+
+// Vérifie les filtres de période.
+
+function validAssignment(a,start,today) {
+
+ if(!a.start_date) return false;
+
+ if(start && a.end_date && a.end_date<start)
+  return false;
+
+ if(a.start_date>today)
+  return false;
+
+ return true;
+}
+
+function validCompletion(c,start,today) {
+
+ if(!c.scheduled_date) return false;
+
+ if(start && c.scheduled_date<start)
+  return false;
+
+ if(c.scheduled_date>today)
+  return false;
+
+ return true;
+}
+
+// Calcule les statistiques d'un vendeur.
+
+function sellerStats(sellerId,taskId,start,today) {
+
+ const attributionCount =
+  assignments.filter(a=>{
+
+   if(!sameId(a.seller_id,sellerId))
+    return false;
+
+   if(taskId && !sameId(a.task_id,taskId))
+    return false;
+
+   return validAssignment(a,start,today);
+
+  }).length;
+
+ const completionCount =
+  completions.filter(c=>{
+
+   if(!sameId(c.completed_by,sellerId))
+    return false;
+
+   if(taskId && !sameId(c.task_id,taskId))
+    return false;
+
+   return validCompletion(c,start,today);
+
+  }).length;
+
+ return {
+  attributionCount,
+  completionCount
+ };
+
+}
+
+// Affichage global.
+
+function renderGlobal(taskId,start,today) {
+
+ const tbody = $("historyBody");
+ tbody.replaceChildren();
+
+ const rows = sellers.map(seller=>{
+
+  const stats = sellerStats(
+   seller.id,
+   taskId,
+   start,
+   today
+  );
+
+  return {
+   name:seller.name,
+   ...stats
+  };
+
+ });
+
+ rows.sort((a,b)=>
+  b.attributionCount-a.attributionCount ||
+  a.name.localeCompare(b.name,"fr")
+ );
+
+ rows.forEach(row=>{
+
+  const tr=document.createElement("tr");
+
+  const name=document.createElement("td");
+  name.textContent=row.name;
+
+  const assignmentsCell=document.createElement("td");
+  assignmentsCell.className="number";
+  assignmentsCell.textContent=row.attributionCount;
+
+  const completionsCell=document.createElement("td");
+  completionsCell.className="number";
+  completionsCell.textContent=row.completionCount;
+
+  tr.append(
+   name,
+   assignmentsCell,
+   completionsCell
+  );
+
+  tbody.appendChild(tr);
+
+ });
+
+}
+
+// Affichage individuel.
+
+function renderSeller(sellerId,taskId,start,today) {
+
+ const seller = sellers.find(s=>
+  sameId(s.id,sellerId)
+ );
+
+ if(!seller) return;
+
+ $("sellerTitle").textContent =
+  "👤 Historique de " + seller.name;
+
+ const totals = sellerStats(
+  sellerId,
+  taskId,
+  start,
+  today
+ );
+
+ $("totalAssignments").textContent =
+  totals.attributionCount;
+
+ $("totalCompletions").textContent =
+  totals.completionCount;
+
+ const tbody = $("sellerHistoryBody");
+ tbody.replaceChildren();
+
+ const selectedTasks = taskId
+  ? tasks.filter(t=>sameId(t.id,taskId))
+  : tasks;
+
+ const rows = selectedTasks.map(task=>{
+
+  const stats = sellerStats(
+   sellerId,
+   task.id,
+   start,
+   today
+  );
+
+  return {
+   name:task.name,
+   ...stats
+  };
+
+ });
+
+ rows.sort((a,b)=>
+  b.completionCount-a.completionCount ||
+  b.attributionCount-a.attributionCount ||
+  a.name.localeCompare(b.name,"fr")
+ );
+
+ rows.forEach(row=>{
+
+  const tr=document.createElement("tr");
+
+  const name=document.createElement("td");
+  name.textContent=row.name;
+
+  const assignmentsCell=document.createElement("td");
+  assignmentsCell.className="number";
+  assignmentsCell.textContent=row.attributionCount;
+
+  const completionsCell=document.createElement("td");
+  completionsCell.className="number";
+  completionsCell.textContent=row.completionCount;
+
+  tr.append(
+   name,
+   assignmentsCell,
+   completionsCell
+  );
+
+  tbody.appendChild(tr);
+
+ });
+
+ if(!rows.length) {
+
+  const tr=document.createElement("tr");
+  const td=document.createElement("td");
+
+  td.colSpan=3;
+  td.textContent="Aucune responsabilité trouvée.";
+  td.className="info";
+
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+
+ }
+
+}
+
+// Affichage selon le vendeur sélectionné.
 
 function renderHistory() {
 
-  const taskId = Number($("taskFilter").value);
-  const start = startDate();
-  const today = belgiumToday();
+ if(!dataLoaded) return;
 
-  const tbody = $("historyBody");
-  tbody.replaceChildren();
+ const sellerId = Number($("sellerFilter").value);
+ const taskId = Number($("taskFilter").value);
 
-  const rows = sellers.map(seller=>{
+ const start = startDate();
+ const today = belgiumToday();
 
-    const attributionCount =
-      assignments.filter(a=>{
+ if(!sellerId) {
 
-        if(a.seller_id!==seller.id) return false;
+  $("globalSection").classList.remove("hidden");
+  $("sellerSection").classList.add("hidden");
 
-        if(taskId && a.task_id!==taskId)
-          return false;
+  renderGlobal(taskId,start,today);
 
-        if(start && a.end_date<start)
-          return false;
+ } else {
 
-        if(a.start_date>today)
-          return false;
+  $("globalSection").classList.add("hidden");
+  $("sellerSection").classList.remove("hidden");
 
-        return true;
+  renderSeller(sellerId,taskId,start,today);
 
-      }).length;
+ }
 
-    const completionCount =
-      completions.filter(c=>{
-
-        if(c.completed_by!==seller.id)
-          return false;
-
-        if(taskId && c.task_id!==taskId)
-          return false;
-
-        if(start && c.scheduled_date<start)
-          return false;
-
-        if(c.scheduled_date>today)
-          return false;
-
-        return true;
-
-      }).length;
-
-    return {
-      name:seller.name,
-      attributionCount,
-      completionCount
-    };
-
-  });
-
-  rows.sort((a,b)=>
-    b.attributionCount-a.attributionCount ||
-    a.name.localeCompare(b.name,"fr")
-  );
-
-  rows.forEach(row=>{
-
-    const tr=document.createElement("tr");
-
-    const name=document.createElement("td");
-    name.textContent=row.name;
-
-    const assignmentsCell=document.createElement("td");
-    assignmentsCell.className="number";
-    assignmentsCell.textContent=row.attributionCount;
-
-    const completionsCell=document.createElement("td");
-    completionsCell.className="number";
-    completionsCell.textContent=row.completionCount;
-
-    tr.append(
-      name,
-      assignmentsCell,
-      completionsCell
-    );
-
-    tbody.appendChild(tr);
-
-  });
-
-  $("status").textContent =
-    "Historique actualisé.";
+ $("status").textContent =
+  "Historique actualisé.";
 
 }
+
+// Chargement des données.
 
 async function init() {
 
-  if(!Number.isInteger(shopId)||shopId<=0) {
-    $("shopTitle").textContent =
-      "Aucun shop sélectionné";
-
-    $("status").textContent =
-      "Retournez à l'accueil pour choisir votre shop.";
-
-    return;
-  }
+ if(!Number.isInteger(shopId)||shopId<=0) {
 
   $("shopTitle").textContent =
-    "🏬 " + (shopName || "Shop sélectionné");
+   "Aucun shop sélectionné";
 
-  try {
+  $("status").textContent =
+   "Retournez à l'accueil pour choisir votre shop.";
 
-    const [
-      sellerData,
-      taskData,
-      assignmentData,
-      completionData
-    ] = await Promise.all([
+  return;
+ }
 
-      getAll(
-        `so_sellers?select=id,name,active`+
-        `&shop_id=eq.${shopId}`
-      ),
+ $("shopTitle").textContent =
+  "🏬 " + (shopName || "Shop sélectionné");
 
-      getAll(
-        `so_tasks?select=id,name`+
-        `&shop_id=eq.${shopId}`
-      ),
+ try {
 
-      getAll(
-        "so_assignments?select="+
-        "task_id,seller_id,start_date,end_date,"+
-        "so_tasks!inner(shop_id)"+
-        `&so_tasks.shop_id=eq.${shopId}`+
-        "&order=start_date.asc"
-      ),
+  const [
+   sellerData,
+   taskData,
+   assignmentData,
+   completionData
+  ] = await Promise.all([
 
-      getAll(
-        "so_completions?select="+
-        "task_id,completed_by,scheduled_date,"+
-        "so_tasks!inner(shop_id)"+
-        `&so_tasks.shop_id=eq.${shopId}`+
-        "&order=scheduled_date.asc"
-      )
+   getAll(
+    `so_sellers?select=id,name,active`+
+    `&shop_id=eq.${shopId}`+
+    `&order=name.asc`
+   ),
 
-    ]);
+   getAll(
+    `so_tasks?select=id,name`+
+    `&shop_id=eq.${shopId}`+
+    `&order=name.asc`
+   ),
 
-    sellers=sellerData;
-    tasks=taskData;
-    assignments=assignmentData;
-    completions=completionData;
+   getAll(
+    "so_assignments?select="+
+    "task_id,seller_id,start_date,end_date,"+
+    "so_tasks!inner(shop_id)"+
+    `&so_tasks.shop_id=eq.${shopId}`+
+    "&order=start_date.asc"
+   ),
 
-    tasks.forEach(task=>{
+   getAll(
+    "so_completions?select="+
+    "task_id,completed_by,scheduled_date,"+
+    "so_tasks!inner(shop_id)"+
+    `&so_tasks.shop_id=eq.${shopId}`+
+    "&order=scheduled_date.asc"
+   )
 
-      const option=document.createElement("option");
+  ]);
 
-      option.value=task.id;
-      option.textContent=task.name;
+  sellers=sellerData;
+  tasks=taskData;
+  assignments=assignmentData;
+  completions=completionData;
 
-      $("taskFilter").appendChild(option);
+  sellers.forEach(seller=>{
 
-    });
+   const option=document.createElement("option");
 
-    renderHistory();
+   option.value=seller.id;
+   option.textContent=seller.name;
 
-  } catch(error) {
+   $("sellerFilter").appendChild(option);
 
-    $("status").textContent =
-      "Erreur : " + error.message;
+  });
 
-  }
+  tasks.forEach(task=>{
+
+   const option=document.createElement("option");
+
+   option.value=task.id;
+   option.textContent=task.name;
+
+   $("taskFilter").appendChild(option);
+
+  });
+
+  dataLoaded=true;
+
+  renderHistory();
+
+ } catch(error) {
+
+  $("status").textContent =
+   "Erreur : " + error.message;
+
+ }
 
 }
 
+// Événements des filtres.
+
+$("sellerFilter").addEventListener(
+ "change",renderHistory
+);
+
 $("taskFilter").addEventListener(
-  "change",renderHistory
+ "change",renderHistory
 );
 
 $("periodFilter").addEventListener(
-  "change",renderHistory
+ "change",renderHistory
 );
 
 init();
