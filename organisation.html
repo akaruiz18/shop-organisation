@@ -235,7 +235,8 @@ footer strong {
 }
 
 /* ==========================================
- ALERTE TACHES EN RETARD - DESIGN MODERNE
+ ALERTE TACHES EN RETARD
+ FOND JAUNE + CONTOUR NEON ROUGE
  ========================================== */
 
 .late-alert {
@@ -248,25 +249,29 @@ footer strong {
  margin-bottom:12px;
  padding:15px 18px;
 
- background:#fff;
- border:1px solid #f1dfc4;
+ background:#fff7e6;
+ border:1px solid #ef7777;
  border-radius:16px;
 
- box-shadow:0 6px 20px rgba(80,45,15,.05);
+ box-shadow:
+  0 0 6px rgba(255,50,50,.25),
+  0 0 14px rgba(255,50,50,.12);
 
  color:var(--text);
  text-decoration:none;
  cursor:pointer;
 
  transition:
- background .2s,
- box-shadow .2s,
- transform .2s;
+  background .2s,
+  box-shadow .2s,
+  transform .2s;
 }
 
 .late-alert:hover {
- background:#fffaf3;
- box-shadow:0 9px 24px rgba(80,45,15,.09);
+ background:#fff0d1;
+ box-shadow:
+  0 0 9px rgba(255,50,50,.3),
+  0 0 19px rgba(255,50,50,.16);
  transform:translateY(-1px);
 }
 
@@ -586,7 +591,7 @@ footer strong {
 </section>
 
 <!-- ======================================
- ALERTE TACHES EN RETARD MODERNISEE
+ ALERTE TACHES EN RETARD
  ====================================== -->
 
 <a
@@ -1062,7 +1067,7 @@ function showValidation(card,task,date,button) {
 }
 
 /* ==========================================
- ALERTE MODERNE DES TACHES EN RETARD
+ ALERTE DES TACHES EN RETARD
  ========================================== */
 
 function updateLateAlert(count) {
