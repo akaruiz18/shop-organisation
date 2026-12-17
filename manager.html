@@ -327,12 +327,57 @@ function render(){
 
  if(!tasks.length)tl.textContent="Aucune tâche enregistrée.";
 
- tasks.forEach(t=>item(tl,t.name,[
- (t.weekdays||[]).map(n=>days[n-1]).join(", "),
- `Rotation : ${t.rotation_days} jours`,
- t.carry_over?"Report activé":"Sans report",
- t.active?"Active":"Inactive"
- ],"Modifier",()=>editTask(t)));
+ tasks.forEach(t=>{
+
+ const box=item(tl,t.name,[
+  (t.weekdays||[]).map(n=>days[n-1]).join(", "),
+  `Rotation : ${t.rotation_days} jours`,
+  t.carry_over?"Report activé":"Sans report",
+  t.active?"Active":"Inactive"
+ ],"Modifier",()=>editTask(t));
+
+ if(!t.active)return;
+
+ const deleteBtn=document.createElement("button");
+
+ deleteBtn.type="button";
+ deleteBtn.className="danger";
+ deleteBtn.textContent="🗑️ Supprimer la tâche";
+ deleteBtn.style.marginLeft="10px";
+
+ deleteBtn.addEventListener("click",async()=>{
+
+  if(!confirm(
+   `Supprimer la tâche "${t.name}" ?\n\n`+
+   "Elle sera désactivée. Les anciennes validations seront conservées."
+  ))return;
+
+  deleteBtn.disabled=true;
+
+  try{
+
+   await rpc("so_manager_delete_task",{
+    p_pin:pinValue,
+    p_shop_id:shopId,
+    p_task_id:t.id
+   });
+
+   await loadData();
+
+   msg("taskMessage","Tâche supprimée avec succès.");
+
+  }catch(e){
+
+   msg("taskMessage",e.message,true);
+   deleteBtn.disabled=false;
+
+  }
+
+ });
+
+ box.append(deleteBtn);
+
+});
 
  fill($("assignTask"),tasks.filter(t=>t.active),"Sélectionnez une tâche");
  fill($("assignSeller"),sellers.filter(s=>s.active),"Sélectionnez un vendeur");
