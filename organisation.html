@@ -194,8 +194,8 @@ footer strong {
 }
 
 /* ==========================================
-   BLOC SHOP COMPACT
-   ========================================== */
+ BLOC SHOP COMPACT
+ ========================================== */
 
 .shop-card {
  padding:15px 22px;
@@ -235,73 +235,109 @@ footer strong {
 }
 
 /* ==========================================
-   ALERTE TACHES EN RETARD
-   ========================================== */
+ ALERTE TACHES EN RETARD - DESIGN MODERNE
+ ========================================== */
 
 .late-alert {
  display:flex;
  align-items:center;
  justify-content:space-between;
- gap:12px;
+ gap:15px;
 
  width:100%;
- min-height:54px;
-
  margin-bottom:12px;
- padding:12px 18px;
+ padding:15px 18px;
 
- background:#fff0d7;
- border:1px solid #f2c77e;
- border-left:5px solid #e99a21;
- border-radius:13px;
+ background:#fff;
+ border:1px solid #f1dfc4;
+ border-radius:16px;
 
- color:#915200;
+ box-shadow:0 6px 20px rgba(80,45,15,.05);
+
+ color:var(--text);
  text-decoration:none;
-
  cursor:pointer;
 
  transition:
  background .2s,
- border-color .2s;
+ box-shadow .2s,
+ transform .2s;
 }
 
 .late-alert:hover {
- background:#ffe7bf;
- border-color:#e9b35e;
+ background:#fffaf3;
+ box-shadow:0 9px 24px rgba(80,45,15,.09);
+ transform:translateY(-1px);
 }
 
 .late-alert:focus-visible {
- outline:3px solid #e9a53c;
+ outline:3px solid #d7b1ff;
  outline-offset:3px;
 }
 
 .late-alert-content {
  display:flex;
  align-items:center;
- gap:11px;
+ gap:13px;
  min-width:0;
 }
 
 .late-alert-icon {
+ display:flex;
+ align-items:center;
+ justify-content:center;
+
+ width:44px;
+ height:44px;
+
+ background:#fff0dc;
+ border-radius:12px;
+
  font-size:23px;
  flex-shrink:0;
 }
 
 .late-alert-text {
- font-size:14px;
+ display:flex;
+ flex-direction:column;
+ gap:5px;
+ min-width:0;
+}
+
+.late-alert-title {
+ font-size:15px;
  font-weight:bold;
+ color:#a45b00;
+ line-height:1.3;
+}
+
+.late-alert-subtitle {
+ font-size:12px;
+ font-weight:normal;
+ color:var(--muted);
  line-height:1.4;
 }
 
 .late-alert-arrow {
- font-size:21px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+
+ padding:10px 14px;
+ border-radius:10px;
+
+ background:#eee8fb;
+ color:var(--primary);
+
+ font-size:12px;
  font-weight:bold;
+ white-space:nowrap;
  flex-shrink:0;
 }
 
 /* ==========================================
-   TACHES DU JOUR
-   ========================================== */
+ TACHES DU JOUR
+ ========================================== */
 
 #todayTasks {
  display:grid;
@@ -341,8 +377,8 @@ footer strong {
 }
 
 /* ==========================================
-   RESPONSABLE ET BACKUP
-   ========================================== */
+ RESPONSABLE ET BACKUP
+ ========================================== */
 
 .people-box {
  display:grid;
@@ -385,8 +421,8 @@ footer strong {
 }
 
 /* ==========================================
-   SECTION TACHES EN RETARD
-   ========================================== */
+ SECTION TACHES EN RETARD
+ ========================================== */
 
 #lateSection {
  scroll-margin-top:18px;
@@ -408,8 +444,8 @@ footer strong {
 }
 
 /* ==========================================
-   RESPONSIVE
-   ========================================== */
+ RESPONSIVE
+ ========================================== */
 
 @media(max-width:650px) {
 
@@ -438,12 +474,27 @@ footer strong {
  }
 
  .late-alert {
-  min-height:50px;
-  padding:11px 13px;
+  padding:12px;
+  gap:10px;
  }
 
- .late-alert-text {
-  font-size:13px;
+ .late-alert-icon {
+  width:40px;
+  height:40px;
+  font-size:21px;
+ }
+
+ .late-alert-title {
+  font-size:14px;
+ }
+
+ .late-alert-subtitle {
+  font-size:11px;
+ }
+
+ .late-alert-arrow {
+  padding:9px 11px;
+  font-size:11px;
  }
 
 }
@@ -458,6 +509,21 @@ footer strong {
   flex-direction:column;
   align-items:flex-start;
   gap:3px;
+ }
+
+ .late-alert {
+  gap:8px;
+ }
+
+ .late-alert-icon {
+  width:38px;
+  height:38px;
+  font-size:20px;
+ }
+
+ .late-alert-arrow {
+  padding:9px;
+  font-size:11px;
  }
 
 }
@@ -502,8 +568,8 @@ footer strong {
 </div>
 
 <!-- ======================================
-     BLOC SHOP COMPACT
-     ====================================== -->
+ BLOC SHOP COMPACT
+ ====================================== -->
 
 <section class="card shop-card">
 
@@ -520,8 +586,8 @@ footer strong {
 </section>
 
 <!-- ======================================
-     NOUVELLE ALERTE TACHES EN RETARD
-     ====================================== -->
+ ALERTE TACHES EN RETARD MODERNISEE
+ ====================================== -->
 
 <a
  id="lateAlert"
@@ -531,37 +597,49 @@ footer strong {
 
  <div class="late-alert-content">
 
-  <span class="late-alert-icon">⚠️</span>
+  <span class="late-alert-icon">⏰</span>
 
-  <span
-   id="lateAlertText"
-   class="late-alert-text">
-   Des tâches sont en retard
-  </span>
+  <div class="late-alert-text">
+
+   <span
+    id="lateAlertText"
+    class="late-alert-title">
+    Tâches en retard
+   </span>
+
+   <span
+    id="lateAlertSubtitle"
+    class="late-alert-subtitle">
+    Des tâches nécessitent votre attention
+   </span>
+
+  </div>
 
  </div>
 
- <span class="late-alert-arrow">↓</span>
+ <span class="late-alert-arrow">
+  Consulter ↓
+ </span>
 
 </a>
 
 <!-- ======================================
-     TACHES DU JOUR
-     ====================================== -->
+ TACHES DU JOUR
+ ====================================== -->
 
 <section class="card">
 
  <h2>📋 Tâches du jour</h2>
 
  <div id="todayTasks">
- Chargement des responsabilités...
+  Chargement des responsabilités...
  </div>
 
 </section>
 
 <!-- ======================================
-     TACHES EN RETARD
-     ====================================== -->
+ TACHES EN RETARD
+ ====================================== -->
 
 <section class="card" id="lateSection">
 
@@ -574,8 +652,8 @@ footer strong {
  </h2>
 
  <p class="message">
- Les tâches non effectuées apparaissent ici
- uniquement si leur report automatique est activé.
+  Les tâches non effectuées apparaissent ici
+  uniquement si leur report automatique est activé.
  </p>
 
  <div id="lateTasks"></div>
@@ -614,19 +692,19 @@ let completions=[];
 let loading=false;
 
 /* ==========================================
-   DATE BELGE
-   ========================================== */
+ DATE BELGE
+ ========================================== */
 
 function todayBelgium() {
 
  const parts=new Intl.DateTimeFormat(
- "en-GB",
- {
-  timeZone:"Europe/Brussels",
-  year:"numeric",
-  month:"2-digit",
-  day:"2-digit"
- }
+  "en-GB",
+  {
+   timeZone:"Europe/Brussels",
+   year:"numeric",
+   month:"2-digit",
+   day:"2-digit"
+  }
  ).formatToParts(new Date());
 
  const get=type=>
@@ -642,7 +720,6 @@ function formatDate(date) {
  const [year,month,day]=date.split("-");
 
  return `${day}/${month}/${year}`;
-
 }
 
 function dayNumber(date) {
@@ -652,7 +729,6 @@ function dayNumber(date) {
  const day=d.getUTCDay();
 
  return day===0?7:day;
-
 }
 
 function previousDate(date) {
@@ -662,12 +738,11 @@ function previousDate(date) {
  d.setUTCDate(d.getUTCDate()-1);
 
  return d.toISOString().slice(0,10);
-
 }
 
 /* ==========================================
-   API SUPABASE
-   ========================================== */
+ API SUPABASE
+ ========================================== */
 
 async function api(path,options={}) {
 
@@ -709,18 +784,16 @@ async function rpc(name,params) {
   method:"POST",
   body:JSON.stringify(params)
  });
-
 }
 
 /* ==========================================
-   RECHERCHE DES VENDEURS
-   ========================================== */
+ RECHERCHE DES VENDEURS
+ ========================================== */
 
 function sellerName(id) {
 
  return sellers.find(s=>s.id===id)?.name
   ||"Non défini";
-
 }
 
 function getAssignment(taskId,date) {
@@ -730,7 +803,6 @@ function getAssignment(taskId,date) {
   a.start_date<=date &&
   a.end_date>=date
  );
-
 }
 
 function getCompletion(taskId,date) {
@@ -739,12 +811,11 @@ function getCompletion(taskId,date) {
   c.task_id===taskId &&
   c.scheduled_date===date
  );
-
 }
 
 /* ==========================================
-   CREATION D'UNE CARTE TACHE
-   ========================================== */
+ CREATION D'UNE CARTE TACHE
+ ========================================== */
 
 function createTaskCard(task,date,isLate=false) {
 
@@ -775,7 +846,6 @@ function createTaskCard(task,date,isLate=false) {
   description.textContent=task.description;
 
   card.appendChild(description);
-
  }
 
  /* RESPONSABLE ET BACKUP */
@@ -849,7 +919,6 @@ function createTaskCard(task,date,isLate=false) {
   badge.classList.add("todoBadge");
 
   badge.textContent="À effectuer";
-
  }
 
  card.appendChild(badge);
@@ -864,7 +933,6 @@ function createTaskCard(task,date,isLate=false) {
    "Prévue le "+formatDate(date);
 
   card.appendChild(dateText);
-
  }
 
  /* VALIDATION */
@@ -891,15 +959,14 @@ function createTaskCard(task,date,isLate=false) {
   });
 
   card.appendChild(button);
-
  }
 
  return card;
 }
 
 /* ==========================================
-   VALIDATION D'UNE TACHE
-   ========================================== */
+ VALIDATION D'UNE TACHE
+ ========================================== */
 
 function showValidation(card,task,date,button) {
 
@@ -938,7 +1005,6 @@ function showValidation(card,task,date,button) {
   option.textContent=s.name;
 
   select.appendChild(option);
-
  });
 
  const confirm=document.createElement("button");
@@ -982,9 +1048,7 @@ function showValidation(card,task,date,button) {
 
    confirm.disabled=false;
    button.disabled=false;
-
   }
-
  });
 
  panel.append(
@@ -998,14 +1062,16 @@ function showValidation(card,task,date,button) {
 }
 
 /* ==========================================
-   NOUVELLE ALERTE ORANGE
-   ========================================== */
+ ALERTE MODERNE DES TACHES EN RETARD
+ ========================================== */
 
 function updateLateAlert(count) {
 
  const alert=$("lateAlert");
 
  const text=$("lateAlertText");
+
+ const subtitle=$("lateAlertSubtitle");
 
  const badge=$("lateCountBadge");
 
@@ -1017,14 +1083,22 @@ function updateLateAlert(count) {
 
   text.textContent=
    count===1
-   ?"1 tâche en retard · Cliquez pour consulter ↓"
-   :count+" tâches en retard · Cliquez pour consulter ↓";
+   ?"1 tâche en retard"
+   :count+" tâches en retard";
+
+  subtitle.textContent=
+   count===1
+   ?"Une tâche nécessite votre attention"
+   :"Ces tâches nécessitent votre attention";
 
   badge.textContent=count;
 
   alert.setAttribute(
    "aria-label",
-   "Consulter les "+count+" tâches en retard"
+   "Consulter les "+count+
+   (count===1
+    ?" tâche en retard"
+    :" tâches en retard")
   );
 
  }else {
@@ -1034,14 +1108,12 @@ function updateLateAlert(count) {
   badge.classList.add("hidden");
 
   badge.textContent="";
-
  }
-
 }
 
 /* ==========================================
-   AFFICHAGE DES TACHES
-   ========================================== */
+ AFFICHAGE DES TACHES
+ ========================================== */
 
 function renderTasks() {
 
@@ -1075,7 +1147,6 @@ function renderTasks() {
    );
 
    todayCount++;
-
   }
 
   /* TACHES EN RETARD */
@@ -1115,42 +1186,33 @@ function renderTasks() {
      );
 
      lateCount++;
-
     }
 
     date=previousDate(date);
 
     checked++;
-
    }
-
   }
-
  });
 
  if(!todayCount) {
 
   todayContainer.textContent=
    "Aucune tâche prévue aujourd'hui.";
-
  }
 
  if(!lateCount) {
 
   lateContainer.textContent=
    "Aucune tâche en retard.";
-
  }
 
- /* NOUVEAU : ACTUALISER LE BANDEAU ORANGE */
-
  updateLateAlert(lateCount);
-
 }
 
 /* ==========================================
-   CHARGEMENT DES DONNEES
-   ========================================== */
+ CHARGEMENT DES DONNEES
+ ========================================== */
 
 async function loadData() {
 
@@ -1210,8 +1272,6 @@ async function loadData() {
 
   renderTasks();
 
-  /* CONSERVER LA DATE A JOUR */
-
   $("todayLabel").textContent=
    "Organisation du "+formatDate(todayBelgium());
 
@@ -1226,22 +1286,17 @@ async function loadData() {
 
   $("status").classList.add("error");
 
-  /* Ne pas afficher une alerte potentiellement
-     obsolète après une erreur de chargement. */
-
   $("lateAlert").classList.add("hidden");
 
  }finally {
 
   loading=false;
-
  }
-
 }
 
 /* ==========================================
-   INITIALISATION
-   ========================================== */
+ INITIALISATION
+ ========================================== */
 
 async function init() {
 
@@ -1257,7 +1312,6 @@ async function init() {
    "Retournez à l'accueil et sélectionnez votre shop.";
 
   return;
-
  }
 
  $("shopTitle").textContent=
@@ -1269,7 +1323,6 @@ async function init() {
  await loadData();
 
  setInterval(loadData,30000);
-
 }
 
 init();
