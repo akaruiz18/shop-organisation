@@ -23,6 +23,10 @@
  box-sizing:border-box;
 }
 
+html {
+ scroll-behavior:smooth;
+}
+
 body {
  margin:0;
  font-family:Arial,Helvetica,sans-serif;
@@ -189,6 +193,116 @@ footer strong {
  color:var(--primary);
 }
 
+/* ==========================================
+   BLOC SHOP COMPACT
+   ========================================== */
+
+.shop-card {
+ padding:15px 22px;
+ margin-bottom:12px;
+}
+
+.shop-card h2 {
+ font-size:21px;
+ margin:0 0 6px;
+}
+
+.shop-info {
+ display:flex;
+ flex-wrap:wrap;
+ align-items:center;
+ gap:6px 18px;
+}
+
+.shop-info p {
+ margin:0;
+ font-size:13px;
+ line-height:1.5;
+}
+
+#todayLabel {
+ color:var(--text);
+ font-weight:bold;
+}
+
+#status {
+ color:var(--muted);
+ font-size:12px;
+}
+
+#status.error {
+ color:var(--danger);
+}
+
+/* ==========================================
+   ALERTE TACHES EN RETARD
+   ========================================== */
+
+.late-alert {
+ display:flex;
+ align-items:center;
+ justify-content:space-between;
+ gap:12px;
+
+ width:100%;
+ min-height:54px;
+
+ margin-bottom:12px;
+ padding:12px 18px;
+
+ background:#fff0d7;
+ border:1px solid #f2c77e;
+ border-left:5px solid #e99a21;
+ border-radius:13px;
+
+ color:#915200;
+ text-decoration:none;
+
+ cursor:pointer;
+
+ transition:
+ background .2s,
+ border-color .2s;
+}
+
+.late-alert:hover {
+ background:#ffe7bf;
+ border-color:#e9b35e;
+}
+
+.late-alert:focus-visible {
+ outline:3px solid #e9a53c;
+ outline-offset:3px;
+}
+
+.late-alert-content {
+ display:flex;
+ align-items:center;
+ gap:11px;
+ min-width:0;
+}
+
+.late-alert-icon {
+ font-size:23px;
+ flex-shrink:0;
+}
+
+.late-alert-text {
+ font-size:14px;
+ font-weight:bold;
+ line-height:1.4;
+}
+
+.late-alert-arrow {
+ font-size:21px;
+ font-weight:bold;
+ flex-shrink:0;
+}
+
+/* ==========================================
+   TACHES DU JOUR
+   ========================================== */
+
 #todayTasks {
  display:grid;
  grid-template-columns:repeat(2,minmax(0,1fr));
@@ -225,6 +339,10 @@ footer strong {
  outline:3px solid #a782ff;
  outline-offset:3px;
 }
+
+/* ==========================================
+   RESPONSABLE ET BACKUP
+   ========================================== */
 
 .people-box {
  display:grid;
@@ -266,13 +384,49 @@ footer strong {
  color:#17529a;
 }
 
+/* ==========================================
+   SECTION TACHES EN RETARD
+   ========================================== */
+
+#lateSection {
+ scroll-margin-top:18px;
+}
+
+#lateSection h2 {
+ display:flex;
+ align-items:center;
+ gap:10px;
+}
+
+.late-count {
+ display:inline-block;
+ background:#ffebc9;
+ color:#915200;
+ border-radius:20px;
+ padding:5px 10px;
+ font-size:12px;
+}
+
+/* ==========================================
+   RESPONSIVE
+   ========================================== */
+
 @media(max-width:650px) {
+
  header h1 {
   font-size:24px;
  }
 
  .card {
   padding:18px;
+ }
+
+ .shop-card {
+  padding:13px 16px;
+ }
+
+ .shop-card h2 {
+  font-size:19px;
  }
 
  .task {
@@ -282,12 +436,30 @@ footer strong {
  #todayTasks {
   grid-template-columns:1fr;
  }
+
+ .late-alert {
+  min-height:50px;
+  padding:11px 13px;
+ }
+
+ .late-alert-text {
+  font-size:13px;
+ }
+
 }
 
 @media(max-width:450px) {
+
  .people-box {
   grid-template-columns:1fr;
  }
+
+ .shop-info {
+  flex-direction:column;
+  align-items:flex-start;
+  gap:3px;
+ }
+
 }
 </style>
 </head>
@@ -304,58 +476,106 @@ footer strong {
 <div class="actions">
 
  <button
-  class="secondary"
-  onclick="location.href='index.html?shops=1'">
-  ← Retour aux shops
+ class="secondary"
+ onclick="location.href='index.html?shops=1'">
+ ← Retour aux shops
  </button>
 
  <button
-  class="secondary"
-  onclick="location.href='manager.html'">
-  🔐 Manager
+ class="secondary"
+ onclick="location.href='manager.html'">
+ 🔐 Manager
  </button>
 
  <button
-  class="secondary"
-  onclick="loadData()">
-  🔄 Actualiser
+ class="secondary"
+ onclick="loadData()">
+ 🔄 Actualiser
  </button>
 
  <button
-  class="secondary"
-  onclick="location.href='historique.html'">
-  📊 Historique & Équité
+ class="secondary"
+ onclick="location.href='historique.html'">
+ 📊 Historique & Équité
  </button>
 
 </div>
 
-<section class="card">
+<!-- ======================================
+     BLOC SHOP COMPACT
+     ====================================== -->
+
+<section class="card shop-card">
 
  <h2 id="shopTitle">Chargement...</h2>
 
- <p id="todayLabel"></p>
+ <div class="shop-info">
 
- <p id="status" class="message"></p>
+  <p id="todayLabel"></p>
+
+  <p id="status" class="message"></p>
+
+ </div>
 
 </section>
+
+<!-- ======================================
+     NOUVELLE ALERTE TACHES EN RETARD
+     ====================================== -->
+
+<a
+ id="lateAlert"
+ class="late-alert hidden"
+ href="#lateSection"
+ aria-label="Consulter les tâches en retard">
+
+ <div class="late-alert-content">
+
+  <span class="late-alert-icon">⚠️</span>
+
+  <span
+   id="lateAlertText"
+   class="late-alert-text">
+   Des tâches sont en retard
+  </span>
+
+ </div>
+
+ <span class="late-alert-arrow">↓</span>
+
+</a>
+
+<!-- ======================================
+     TACHES DU JOUR
+     ====================================== -->
 
 <section class="card">
 
  <h2>📋 Tâches du jour</h2>
 
  <div id="todayTasks">
-  Chargement des responsabilités...
+ Chargement des responsabilités...
  </div>
 
 </section>
 
-<section class="card">
+<!-- ======================================
+     TACHES EN RETARD
+     ====================================== -->
 
- <h2>⏰ Tâches en retard</h2>
+<section class="card" id="lateSection">
+
+ <h2>
+  ⏰ Tâches en retard
+  <span
+   id="lateCountBadge"
+   class="late-count hidden">
+  </span>
+ </h2>
 
  <p class="message">
-  Les tâches non effectuées apparaissent ici
-  uniquement si leur report automatique est activé.
+ Les tâches non effectuées apparaissent ici
+ uniquement si leur report automatique est activé.
  </p>
 
  <div id="lateTasks"></div>
@@ -391,16 +611,22 @@ let tasks=[];
 let assignments=[];
 let completions=[];
 
+let loading=false;
+
+/* ==========================================
+   DATE BELGE
+   ========================================== */
+
 function todayBelgium() {
 
  const parts=new Intl.DateTimeFormat(
-  "en-GB",
-  {
-   timeZone:"Europe/Brussels",
-   year:"numeric",
-   month:"2-digit",
-   day:"2-digit"
-  }
+ "en-GB",
+ {
+  timeZone:"Europe/Brussels",
+  year:"numeric",
+  month:"2-digit",
+  day:"2-digit"
+ }
  ).formatToParts(new Date());
 
  const get=type=>
@@ -412,21 +638,36 @@ function todayBelgium() {
 }
 
 function formatDate(date) {
+
  const [year,month,day]=date.split("-");
+
  return `${day}/${month}/${year}`;
+
 }
 
 function dayNumber(date) {
+
  const d=new Date(date+"T12:00:00Z");
+
  const day=d.getUTCDay();
+
  return day===0?7:day;
+
 }
 
 function previousDate(date) {
+
  const d=new Date(date+"T12:00:00Z");
+
  d.setUTCDate(d.getUTCDate()-1);
+
  return d.toISOString().slice(0,10);
+
 }
+
+/* ==========================================
+   API SUPABASE
+   ========================================== */
 
 async function api(path,options={}) {
 
@@ -471,32 +712,48 @@ async function rpc(name,params) {
 
 }
 
+/* ==========================================
+   RECHERCHE DES VENDEURS
+   ========================================== */
+
 function sellerName(id) {
+
  return sellers.find(s=>s.id===id)?.name
   ||"Non défini";
+
 }
 
 function getAssignment(taskId,date) {
+
  return assignments.find(a=>
   a.task_id===taskId &&
   a.start_date<=date &&
   a.end_date>=date
  );
+
 }
 
 function getCompletion(taskId,date) {
+
  return completions.find(c=>
   c.task_id===taskId &&
   c.scheduled_date===date
  );
+
 }
+
+/* ==========================================
+   CREATION D'UNE CARTE TACHE
+   ========================================== */
 
 function createTaskCard(task,date,isLate=false) {
 
  const assignment=getAssignment(task.id,date);
+
  const completion=getCompletion(task.id,date);
 
  const card=document.createElement("div");
+
  card.className="task";
 
  if(completion) {
@@ -506,22 +763,33 @@ function createTaskCard(task,date,isLate=false) {
  }
 
  const title=document.createElement("h3");
+
  title.textContent=task.name;
+
  card.appendChild(title);
 
  if(task.description) {
+
   const description=document.createElement("p");
+
   description.textContent=task.description;
+
   card.appendChild(description);
+
  }
 
+ /* RESPONSABLE ET BACKUP */
+
  const peopleBox=document.createElement("div");
+
  peopleBox.className="people-box";
 
  const responsible=document.createElement("div");
+
  responsible.className="person responsible";
 
  const responsibleLabel=document.createElement("span");
+
  responsibleLabel.textContent="👤 RESPONSABLE";
 
  const responsibleName=document.createElement("strong");
@@ -536,9 +804,11 @@ function createTaskCard(task,date,isLate=false) {
  );
 
  const backup=document.createElement("div");
+
  backup.className="person backup";
 
  const backupLabel=document.createElement("span");
+
  backupLabel.textContent="🔄 BACKUP";
 
  const backupName=document.createElement("strong");
@@ -553,32 +823,51 @@ function createTaskCard(task,date,isLate=false) {
  );
 
  peopleBox.append(responsible,backup);
+
  card.appendChild(peopleBox);
 
+ /* STATUT */
+
  const badge=document.createElement("span");
+
  badge.className="badge";
 
  if(completion) {
+
   badge.classList.add("doneBadge");
+
   badge.textContent="✅ Effectuée";
+
  }else if(isLate) {
+
   badge.classList.add("lateBadge");
+
   badge.textContent="⏰ En retard";
+
  }else {
+
   badge.classList.add("todoBadge");
+
   badge.textContent="À effectuer";
+
  }
 
  card.appendChild(badge);
 
+ /* DATE D'UNE TACHE EN RETARD */
+
  if(isLate) {
+
   const dateText=document.createElement("p");
 
   dateText.textContent=
    "Prévue le "+formatDate(date);
 
   card.appendChild(dateText);
+
  }
+
+ /* VALIDATION */
 
  if(completion) {
 
@@ -608,6 +897,10 @@ function createTaskCard(task,date,isLate=false) {
  return card;
 }
 
+/* ==========================================
+   VALIDATION D'UNE TACHE
+   ========================================== */
+
 function showValidation(card,task,date,button) {
 
  const existing=card.querySelector(".validation");
@@ -618,6 +911,7 @@ function showValidation(card,task,date,button) {
  }
 
  const panel=document.createElement("div");
+
  panel.className="validation";
 
  const label=document.createElement("strong");
@@ -628,7 +922,9 @@ function showValidation(card,task,date,button) {
  const select=document.createElement("select");
 
  const placeholder=document.createElement("option");
+
  placeholder.value="";
+
  placeholder.textContent="Sélectionnez un vendeur";
 
  select.appendChild(placeholder);
@@ -638,6 +934,7 @@ function showValidation(card,task,date,button) {
   const option=document.createElement("option");
 
   option.value=s.id;
+
   option.textContent=s.name;
 
   select.appendChild(option);
@@ -645,9 +942,11 @@ function showValidation(card,task,date,button) {
  });
 
  const confirm=document.createElement("button");
+
  confirm.textContent="Confirmer la validation";
 
  const feedback=document.createElement("p");
+
  feedback.className="message";
 
  confirm.addEventListener("click",async()=>{
@@ -655,8 +954,10 @@ function showValidation(card,task,date,button) {
   const sellerId=Number(select.value);
 
   if(!sellerId) {
+
    feedback.textContent=
     "Sélectionnez le vendeur ayant effectué la tâche.";
+
    return;
   }
 
@@ -676,6 +977,7 @@ function showValidation(card,task,date,button) {
   }catch(error) {
 
    feedback.textContent=error.message;
+
    feedback.classList.add("error");
 
    confirm.disabled=false;
@@ -695,33 +997,88 @@ function showValidation(card,task,date,button) {
  card.appendChild(panel);
 }
 
+/* ==========================================
+   NOUVELLE ALERTE ORANGE
+   ========================================== */
+
+function updateLateAlert(count) {
+
+ const alert=$("lateAlert");
+
+ const text=$("lateAlertText");
+
+ const badge=$("lateCountBadge");
+
+ if(count>0) {
+
+  alert.classList.remove("hidden");
+
+  badge.classList.remove("hidden");
+
+  text.textContent=
+   count===1
+   ?"1 tâche en retard · Cliquez pour consulter ↓"
+   :count+" tâches en retard · Cliquez pour consulter ↓";
+
+  badge.textContent=count;
+
+  alert.setAttribute(
+   "aria-label",
+   "Consulter les "+count+" tâches en retard"
+  );
+
+ }else {
+
+  alert.classList.add("hidden");
+
+  badge.classList.add("hidden");
+
+  badge.textContent="";
+
+ }
+
+}
+
+/* ==========================================
+   AFFICHAGE DES TACHES
+   ========================================== */
+
 function renderTasks() {
 
  const today=todayBelgium();
 
  const todayContainer=$("todayTasks");
+
  const lateContainer=$("lateTasks");
 
  todayContainer.replaceChildren();
+
  lateContainer.replaceChildren();
 
  let todayCount=0;
+
  let lateCount=0;
 
  tasks.filter(t=>t.active).forEach(task=>{
 
   const assignment=getAssignment(task.id,today);
 
+  /* TACHES DU JOUR */
+
   if(
    assignment &&
    (task.weekdays||[]).includes(dayNumber(today))
   ) {
+
    todayContainer.appendChild(
     createTaskCard(task,today)
    );
 
    todayCount++;
+
   }
+
+  /* TACHES EN RETARD */
 
   if(task.carry_over) {
 
@@ -734,6 +1091,7 @@ function renderTasks() {
    if(!firstAssignment)return;
 
    let date=previousDate(today);
+
    let checked=0;
 
    while(
@@ -751,33 +1109,54 @@ function renderTasks() {
      (task.weekdays||[]).includes(dayNumber(date)) &&
      !getCompletion(task.id,date)
     ) {
+
      lateContainer.appendChild(
       createTaskCard(task,date,true)
      );
 
      lateCount++;
+
     }
 
     date=previousDate(date);
+
     checked++;
 
    }
+
   }
 
  });
 
  if(!todayCount) {
+
   todayContainer.textContent=
    "Aucune tâche prévue aujourd'hui.";
+
  }
 
  if(!lateCount) {
+
   lateContainer.textContent=
    "Aucune tâche en retard.";
+
  }
+
+ /* NOUVEAU : ACTUALISER LE BANDEAU ORANGE */
+
+ updateLateAlert(lateCount);
+
 }
 
+/* ==========================================
+   CHARGEMENT DES DONNEES
+   ========================================== */
+
 async function loadData() {
+
+ if(loading)return;
+
+ loading=true;
 
  $("status").textContent=
   "Actualisation des tâches...";
@@ -822,11 +1201,19 @@ async function loadData() {
   ]);
 
   sellers=sellerData;
+
   tasks=taskData;
+
   assignments=assignmentData;
+
   completions=completionData;
 
   renderTasks();
+
+  /* CONSERVER LA DATE A JOUR */
+
+  $("todayLabel").textContent=
+   "Organisation du "+formatDate(todayBelgium());
 
   $("status").textContent=
    "Dernière actualisation : "+
@@ -839,8 +1226,22 @@ async function loadData() {
 
   $("status").classList.add("error");
 
+  /* Ne pas afficher une alerte potentiellement
+     obsolète après une erreur de chargement. */
+
+  $("lateAlert").classList.add("hidden");
+
+ }finally {
+
+  loading=false;
+
  }
+
 }
+
+/* ==========================================
+   INITIALISATION
+   ========================================== */
 
 async function init() {
 
@@ -848,6 +1249,7 @@ async function init() {
   !Number.isSafeInteger(shopId) ||
   shopId<=0
  ) {
+
   $("shopTitle").textContent=
    "Aucun shop sélectionné";
 
@@ -855,6 +1257,7 @@ async function init() {
    "Retournez à l'accueil et sélectionnez votre shop.";
 
   return;
+
  }
 
  $("shopTitle").textContent=
@@ -866,9 +1269,11 @@ async function init() {
  await loadData();
 
  setInterval(loadData,30000);
+
 }
 
 init();
+
 </script>
 
 </body>
